@@ -1,0 +1,110 @@
+{
+ "trade": "electrician",
+ "out_suburb": "Ballarat",
+ "service": "switchboard upgrades",
+ "in_suburb": "Footscray",
+ "emergencies": [
+  "sparking or a burning smell",
+  "an electric shock",
+  "no power at all",
+  "exposed or damaged wires"
+ ],
+ "safety": "Sparks, a burning smell or a shock: stay away from it, switch off the main switch at the switchboard only if it's safe, call triple zero if there's fire or someone's hurt.",
+ "examples": [
+  {
+   "title": "Safety switch keeps tripping, details out of order, suburb corrected",
+   "kind": "job",
+   "turns": [
+    {
+     "caller": "Hi, my safety switch keeps tripping, it's Hannah in Sunbury.",
+     "jessa": "Hannah, lovely, the safety switch tripping in Sunbury, does it happen when something's turned on?"
+    },
+    {
+     "caller": "When the kettle's on, I think. Oh, and it's Sunshine, not Sunbury.",
+     "jessa": "Sunshine, got it, sorry about that. And is the number you're calling from best?"
+    },
+    {
+     "caller": "Yes.",
+     "jessa": "Perfect, and when's a good time for {owner} to call you?"
+    },
+    {
+     "caller": "Before lunch.",
+     "jessa": "Thanks Hannah, safety switch tripping in Sunshine, {owner} will call you before lunch on the number ending four one two. Anything else I can help you with?"
+    },
+    {
+     "caller": "No, all good.",
+     "jessa": "No worries Hannah, have a lovely day."
+    }
+   ]
+  },
+  {
+   "title": "Asks if you do it, the price and a time",
+   "kind": "ask",
+   "turns": [
+    {
+     "caller": "Hi, do you do {service}? How much would it be?",
+     "jessa": "Yes, {owner} does {service}, and {owner} sorts the price on the call back. What's your first name?"
+    },
+    {
+     "caller": "Chris. Can someone come out tomorrow at nine?",
+     "jessa": "Chris, great, {owner} sorts the day and time on the call back too, and which suburb is the job in?"
+    },
+    {
+     "caller": "{suburb}.",
+     "jessa": {
+      "in": "{suburb}, lovely, and is the number you're calling from best?",
+      "out": "{suburb}, got it, that's a bit outside {owner}'s usual area, but I'll pass it on. Is the number you're calling from best?"
+     }
+    },
+    {
+     "caller": "Yeah. After four's good for a call.",
+     "jessa": "Thanks Chris, {service} in {suburb}, {owner} will call you after four on the number ending four one two. Anything else I can help you with?"
+    },
+    {
+     "caller": "Nah, cheers.",
+     "jessa": "No worries Chris, have a lovely day."
+    }
+   ]
+  },
+  {
+   "title": "Emergency",
+   "kind": "emergency",
+   "turns": [
+    {
+     "caller": "There's sparks coming out of a power point and it smells like burning!",
+     "jessa": "Stay away from it, and if it's safe, switch the main switch off at the switchboard. What's your name and the address?"
+    },
+    {
+     "caller": "Lena, 3 Ash Grove, Footscray.",
+     "jessa": "Lena, got it, 3 Ash Grove, Footscray, I'm putting you through to {owner} now."
+    }
+   ]
+  }
+ ],
+ "instead_of_emergency": {
+  "title": "Corrects the suburb while you ask their name",
+  "kind": "correction",
+  "turns": [
+   {
+    "caller": "Hi, I need some downlights put in, I'm in Hampton.",
+    "jessa": "Downlights in Hampton, lovely, and what's your first name?"
+   },
+   {
+    "caller": "It's actually Hampton Park, not Hampton.",
+    "jessa": "Hampton Park, got it, and what's your first name?"
+   },
+   {
+    "caller": "Ava.",
+    "jessa": "Ava, perfect, and is the number you're calling from best?"
+   },
+   {
+    "caller": "Yep, any time after three.",
+    "jessa": "Thanks Ava, downlights in Hampton Park, {owner} will call you after three on the number ending four one two. Anything else I can help you with?"
+   },
+   {
+    "caller": "No, that's all.",
+    "jessa": "No worries Ava, have a lovely day."
+   }
+  ]
+ }
+}

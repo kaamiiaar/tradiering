@@ -1,0 +1,36 @@
+# Common first names callers give (Australian mix). soundalike.py never turns one of these into a suburb hint.
+# A name that's also a real suburb (Preston, Clifton) is still a suburb: this list only stops a name from being "fixed".
+aaron abbey abby abdul abdullah abigail adam adele adrian adriana ahmad ahmed aidan aiden aisha alan albert alec alex alexa
+alexander alexandra alexis alfie ali alice alicia alina alisha alison allan allison alyssa amanda amar amber amelia amir amit
+amy ana anastasia andre andrea andreas andrew andy angela angelo angus anika anil anita ann anna anne annie anthony anton
+antonio april archer archie ari aria ariana arjun arlo arman arthur arya asha ashleigh ashley ashton audrey aurora austin ava
+axel ayaan ayla bailey barbara barry beau bec becky belinda bella ben benjamin bernard beth bethany betty bev bianca bill
+billie blake bob bonnie brad bradley brandon brayden brenda brendan brent brett brian briana bridget brittany brodie brooke
+bruce bruno bryce bryan caleb callum calvin cameron camille candice cara carl carla carlos carly carmen carol caroline carolyn
+carter casey cassandra cassie catherine chad chantelle charles charlie charlotte chase chelsea chen cheryl chloe chris christian
+christina christine christopher claire clara clare claudia clint cody colin connor cooper corey courtney craig cristina cruz
+daisy dale damian damien dan dana daniel daniela danielle danny daphne darcy darren darryl dave david dawn dean deb debbie
+deborah declan deepak denise dennis derek desmond diana diane dimitri dina dominic don donna doug dylan eddie eden edward
+eileen elena eli elias elijah elise eliza elizabeth ella ellen ellie elliot elsie emil emily emma eric erica erin ethan
+eva evan evelyn evie ezra faisal farah farid fatima felix fiona flynn frances francesca francis frank fraser freddie freya
+gabriel gabriella gail gareth gary gavin gemma george georgia gerard gianni gina glen glenn gloria grace graham grant greg
+gregory gus hamid hamish hannah harley harper harrison harry harvey hassan hayden hayley hazel heath heather helen helena
+henry holly hudson hugh hugo hunter hussein ian imogen isaac isabel isabella isla ivan ivy jack jackie jackson jacob jacqui
+jade jai jake james jamie jan jane janet janine jared jarrod jarrah jasmine jason jasper jay jayden jean jeff jeffrey jen
+jenna jenny jeremy jesse jessa jessica jill jim jimmy jo joan joanne jodie joe joel john johnny jon jonathan jordan jose
+joseph josh joshua joy joyce juan judy julia julian julie june justin kai kaitlyn kamal karen karl kate katherine
+kathleen kathy katie kayla keith kellie kelly ken kenneth kerry kevin khalid kim kirra kristy kurt kyle kylie lachie lachlan
+lara laura lauren layla leah lee leila leo leon leonard leonie levi lewis li liam lily lina linda lindsay lisa liz logan
+lola lorraine louis louise luca lucas lucy luke luna lyn lynne mackenzie madeleine madison maggie mai malcolm mandy marco
+marcus margaret maria mariam marie marina mario mark marley martin mary maryam mason matilda matt matthew maureen max maya
+megan mel melanie melissa mia michael michaela michelle mick mila miles millie milo mitchell mo mohammad mohammed
+molly monica monique morgan mustafa nadia naomi natalie natasha nate nathan neil nick nicholas nicola nicole nikki nikos
+nina noah noel nora oliver olivia omar oscar owen paige pam pamela parker pat patricia patrick paul paula pauline penny percy
+peta peter phil philip phoebe pierce piper poppy priya rachel rafael raj rajesh ralph ravi ray raymond rebecca reece reza rhys
+richard rick riley rita rob robert robin rod rohan ron ronan rory rosa rose rosie ross ruby russell ryan sabrina sahil sally
+sam samantha samuel sandra sara sarah sasha scarlett scott sean sebastian serena shane shannon sharon shaun shauna shirley
+sienna simon simone sofia sonia sophia sophie stacey stella stephanie stephen steve steven stuart sue summer sunil susan suzanne
+sylvia tahlia tamara tania tanya tara tash taylor ted teresa terry tess theo thomas tiffany tim timothy tina toby todd tom
+tommy toni tony tracey tracy travis trent trevor troy tyler valerie vanessa vera veronica victor victoria vikram vince vincent
+violet vivian wade walter warren wayne wei wendy will william willow wyatt xavier yasmin yusuf zac zach zachary zahra zain
+zara zoe

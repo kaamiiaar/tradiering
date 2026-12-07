@@ -1,0 +1,11 @@
+# Keep livekit-agents and every livekit-plugins-* on the same version.
+livekit-agents[google,elevenlabs,silero,openai]==1.8.13
+livekit-plugins-deepgram==1.8.13
+livekit-plugins-phonic==1.8.13            # MODE=phonic only
+livekit-plugins-noise-cancellation==0.3.2 # BVC telephony noise cancellation (needs LiveKit Cloud)
+google-genai==3.7.0
+openai==3.65.0
+httpx==0.28.1
+numpy==2.5.4
+av==19.0.2
+edge-tts==7.3.1                           # free caller voice for the AI test caller

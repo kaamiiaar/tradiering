@@ -1,0 +1,11 @@
+.env
+.venv/
+__pycache__/
+out/
+calls/
+cache/
+lab/data/
+# businesses created at runtime are customer data; only the demo business is tracked
+businesses/*.json
+businesses/*.prefs.md
+!businesses/ridgeline-plumbing.json

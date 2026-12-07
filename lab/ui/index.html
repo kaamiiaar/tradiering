@@ -1,0 +1,431 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#F5F4EF">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Jessa Lab">
+<title>Jessa Lab</title>
+<style>
+:root{
+  --navy950:#171d27;--navy900:#202734;--navy800:#2a3345;--navy700:#36415A;--navy500:#5d6880;--navy300:#a9b0bf;--navy100:#eef0f4;--navy050:#f6f7f9;
+  --sage600:#7fa65a;--lime100:#E0F8C7;--lime050:#f3fce9;--white:#fff;--stone:#F5F4EF;--stoneOn:#ECEAE3;--rowOn:#FAF9F6;
+  --hair:rgba(32,39,52,.08);--ring:rgba(32,39,52,.12);--backdrop:rgba(23,29,39,.55);
+  --good:#17853F;--work:#B45309;--bad:#a8392f;
+  --sans:-apple-system,system-ui,"Segoe UI",sans-serif;--display:-apple-system,system-ui,"Segoe UI",sans-serif;
+  --safe-b:env(safe-area-inset-bottom,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--stone);color:var(--navy900);font:17px/25px var(--sans);letter-spacing:-.2px}
+button,textarea,select,input{font:inherit;color:inherit}
+button{cursor:pointer}
+.wrap{max-width:560px;margin:0 auto;padding:0 20px}
+.view{display:none}.view.on{display:block}
+/* list */
+.top{padding:28px 0 6px;display:flex;align-items:flex-end;gap:12px}
+.title{font:600 32px/36px var(--display);letter-spacing:-.8px;margin:0}
+.count{font-size:14px;line-height:20px;color:var(--navy500);margin:4px 0 16px}
+.seg{display:flex;background:var(--stoneOn);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;border:0;background:none;border-radius:10px;padding:9px 2px;font-weight:500;font-size:13px;color:var(--navy500);min-height:40px}
+.seg button[aria-pressed=true]{background:var(--white);color:var(--navy900);box-shadow:0 1px 2px rgba(32,39,52,.08)}
+.running{margin-top:12px;display:flex;align-items:center;gap:10px;background:var(--lime050);border:1px solid rgba(127,166,90,.35);border-radius:14px;padding:11px 14px;font-size:14px;line-height:20px}
+.running:empty{display:none}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--sage600);flex:none;animation:p 1.2s infinite}
+@keyframes p{50%{opacity:.3}}
+.group{margin:16px 0 0;background:var(--white);border-radius:20px;box-shadow:0 0 0 1px var(--hair);overflow:hidden}
+.row{display:flex;gap:12px;padding:14px 16px;align-items:flex-start;border-top:1px solid var(--hair);background:var(--white);width:100%;text-align:left;border-left:0;border-right:0;border-bottom:0}
+.row:first-child{border-top:0}
+.row:active{background:var(--rowOn)}
+.av{width:40px;height:40px;border-radius:50%;background:var(--navy100);display:grid;place-items:center;font-weight:600;font-size:16px;color:var(--navy700);flex:none}
+.rmain{flex:1;min-width:0}
+.rname{font-weight:600;font-size:16px;line-height:20px;color:var(--navy700);display:flex;gap:8px;align-items:center}
+.rtitle{font-size:15px;line-height:21px;margin-top:2px}
+.rmeta{font-size:13px;line-height:18px;color:var(--navy500);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pill{font-size:12px;line-height:16px;font-weight:600;padding:3px 8px;border-radius:999px;color:var(--white);flex:none;white-space:nowrap}
+.pill.good{background:var(--good)}.pill.work{background:var(--work)}.pill.bad{background:var(--bad)}.pill.noted{background:var(--navy100);color:var(--navy700)}
+.empty{text-align:center;color:var(--navy500);font-size:15px;padding:48px 12px}
+.foot{position:fixed;left:0;right:0;bottom:0;padding:12px 20px calc(12px + var(--safe-b));background:linear-gradient(rgba(245,244,239,0),var(--stone) 30%)}
+.foot .wrap{padding:0}
+.primary{width:100%;border:0;border-radius:16px;background:var(--navy900);color:var(--white);font-weight:600;font-size:17px;min-height:54px}
+.primary:active{background:var(--navy800)}
+.pad{height:110px}
+/* call */
+.bar{position:sticky;top:0;z-index:5;background:var(--stone);display:flex;align-items:center;gap:10px;padding:10px 0}
+.round{width:44px;height:44px;border-radius:50%;border:0;background:var(--white);box-shadow:0 0 0 1px var(--hair);display:grid;place-items:center;flex:none}
+.round svg{width:12px;height:20px}
+.bartitle{flex:1;text-align:center;font-weight:600;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pos{font-size:13px;color:var(--navy500);min-width:44px;text-align:right;font-variant-numeric:tabular-nums}
+.card{background:var(--white);border-radius:20px;box-shadow:0 0 0 1px var(--hair);padding:16px;margin-top:8px}
+.kick{font-size:12px;line-height:16px;font-weight:600;letter-spacing:.24px;text-transform:uppercase;color:var(--sage600)}
+.ctitle{font:600 22px/27px var(--display);letter-spacing:-.4px;margin:6px 0 10px}
+.facts{display:grid;gap:8px;font-size:15px;line-height:21px}
+.facts div{display:grid;grid-template-columns:72px 1fr;gap:10px}
+.facts dt{color:var(--navy500)}.facts dd{margin:0}
+.sh{display:flex;align-items:baseline;justify-content:space-between;margin:26px 2px 10px}
+.sh h3{margin:0;font-size:17px;font-weight:600}
+.sh span{font-size:14px;color:var(--navy500)}
+.talk{display:grid;gap:8px}
+.ln{display:flex;flex-direction:column;max-width:86%}
+.ln.c{align-self:flex-end;align-items:flex-end;justify-self:end}
+.ln.j{justify-self:start}
+.b{padding:10px 14px;border-radius:20px;font-size:16px;line-height:22px;letter-spacing:-.1px}
+.ln.j .b{background:var(--lime050);border-bottom-left-radius:6px;border:1.5px solid transparent;text-align:left;width:100%}
+.ln.j .b:active{background:var(--lime100)}
+.ln.j.taught .b{background:var(--white);border-color:var(--sage600)}
+.ln.c .b{background:var(--navy050);border-bottom-right-radius:6px}
+.fix{margin-top:4px;padding:9px 12px;border-radius:14px;background:var(--lime050);border:1px solid rgba(127,166,90,.4);font-size:14px;line-height:20px}
+.fix b{font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:12px;line-height:16px;padding:2px 8px;border-radius:999px;background:var(--navy100);color:var(--navy700)}
+.tools{font-size:13px;color:var(--navy500);margin:10px 2px 0}
+.job{font-size:15px;line-height:22px}
+.job .k{color:var(--navy500)}
+.note{width:100%;border:0;background:var(--navy050);border-radius:12px;padding:12px 14px;font-size:16px;line-height:22px;min-height:84px;resize:vertical;box-shadow:inset 0 0 0 1px var(--ring)}
+.note:focus,.field:focus{outline:2px solid var(--navy700);outline-offset:0}
+.saved{font-size:13px;color:var(--navy500);height:18px;margin:6px 2px 0}
+.vfoot{position:fixed;left:0;right:0;bottom:0;background:var(--white);box-shadow:0 -1px 0 var(--hair);padding:10px 20px calc(10px + var(--safe-b));z-index:6}
+.vrow{display:flex;gap:8px;max-width:560px;margin:0 auto}
+.v{flex:1;border:0;border-radius:14px;min-height:50px;font-weight:600;font-size:14px;white-space:nowrap;padding:0 4px;background:var(--navy050);box-shadow:inset 0 0 0 1px var(--ring);color:var(--navy900)}
+.v[aria-pressed=true].good{background:var(--good);color:#fff;box-shadow:none}
+.v[aria-pressed=true].work{background:var(--work);color:#fff;box-shadow:none}
+.v[aria-pressed=true].bad{background:var(--bad);color:#fff;box-shadow:none}
+.next{flex:none;width:56px;border:0;border-radius:14px;background:var(--navy900);color:#fff;display:grid;place-items:center}
+.next svg{width:12px;height:20px}
+.next:disabled{background:var(--navy300)}
+.jrow{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.js{font-size:12px;line-height:16px;font-weight:600;padding:2px 7px;border-radius:999px;background:var(--navy050);color:var(--navy700);box-shadow:inset 0 0 0 1px var(--ring)}
+.js.low{background:#fdf1e3;color:var(--work);box-shadow:none}
+.jud{border-top:1px solid var(--hair);padding:12px 0}
+.jud:first-child{border-top:0}
+.jh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:15px}
+.jh .sc{margin-left:auto;font-variant-numeric:tabular-nums}
+.jwhy{font-size:14px;line-height:20px;color:var(--navy500);margin-top:2px}
+.jbet{font-size:14px;line-height:20px;margin-top:6px;background:var(--lime050);border-radius:12px;padding:8px 12px}
+.ag{display:flex;gap:6px;margin-top:8px}
+.ag button{flex:1;border:0;border-radius:10px;min-height:40px;font-size:14px;font-weight:600;background:var(--navy050);box-shadow:inset 0 0 0 1px var(--ring)}
+.ag button[aria-pressed=true][data-a=agree]{background:var(--good);color:#fff;box-shadow:none}
+.ag button[aria-pressed=true][data-a=disagree]{background:var(--bad);color:#fff;box-shadow:none}
+.board td,.board th{text-align:left;padding:10px 8px;border-top:1px solid var(--hair);font-size:15px}
+.board th{font-size:12px;color:var(--navy500);font-weight:600;border-top:0}
+.board{width:100%;border-collapse:collapse}
+.q{background:var(--white);border-radius:20px;box-shadow:0 0 0 1px var(--hair);padding:14px 16px;margin-top:10px}
+.q.keep{box-shadow:0 0 0 2px var(--good)}.q.drop{opacity:.55}
+.qt{font-size:16px;line-height:23px}
+.qm{font-size:13px;line-height:18px;color:var(--navy500);margin-top:6px}
+.qm a{color:var(--navy500)}
+.qf{display:inline-block;font-size:11px;font-weight:600;padding:1px 6px;border-radius:999px;background:#fdf1e3;color:var(--work);margin-right:4px}
+.qsec{font:600 12px/16px var(--sans);letter-spacing:.24px;text-transform:uppercase;color:var(--sage600);margin:22px 2px 0}
+.kd{display:flex;gap:6px;margin-top:10px}
+.kd button{flex:1;border:0;border-radius:10px;min-height:42px;font-size:14px;font-weight:600;background:var(--navy050);box-shadow:inset 0 0 0 1px var(--ring)}
+.kd button[aria-pressed=true][data-k=keep]{background:var(--good);color:#fff;box-shadow:none}
+.kd button[aria-pressed=true][data-k=drop]{background:var(--bad);color:#fff;box-shadow:none}
+/* sheet */
+.scrim{position:fixed;inset:0;background:var(--backdrop);opacity:0;pointer-events:none;transition:opacity .2s;z-index:20}
+.scrim.on{opacity:1;pointer-events:auto}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:21;background:var(--white);border-radius:24px 24px 0 0;transform:translateY(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);max-height:92vh;overflow:auto;padding:8px 20px calc(16px + var(--safe-b))}
+.sheet.on{transform:none}
+.grab{width:40px;height:5px;border-radius:3px;background:var(--navy100);margin:4px auto 12px}
+.sheet h4{margin:0 0 10px;font-size:20px;line-height:24px;font-weight:600;letter-spacing:-.6px}
+.quote{background:var(--lime050);border-radius:16px;padding:10px 14px;font-size:15px;line-height:21px}
+.lbl{font-size:14px;font-weight:500;color:var(--navy500);margin:16px 0 8px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:0;border-radius:999px;padding:9px 14px;font-size:14px;font-weight:500;background:var(--navy050);box-shadow:inset 0 0 0 1px var(--ring);min-height:40px}
+.chip[aria-pressed=true]{background:var(--navy900);color:#fff;box-shadow:none}
+.field{width:100%;border:0;background:var(--navy050);border-radius:12px;padding:12px 14px;font-size:16px;line-height:22px;box-shadow:inset 0 0 0 1px var(--ring);resize:vertical}
+.srow{display:flex;gap:8px;margin-top:16px}
+.ghost{flex:none;border:0;background:none;color:var(--bad);font-weight:600;padding:0 14px;min-height:54px}
+/* new calls sheet */
+.sel{width:100%;border:0;background:var(--navy050);border-radius:12px;padding:12px 14px;font-size:16px;box-shadow:inset 0 0 0 1px var(--ring);appearance:none}
+.toast{position:fixed;left:50%;bottom:calc(92px + var(--safe-b));transform:translate(-50%,20px);background:var(--navy900);color:#fff;font-size:14px;padding:10px 16px;border-radius:999px;opacity:0;transition:.2s;z-index:30;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<!-- list -->
+<section class="view" id="v-list">
+  <div class="wrap">
+    <div class="top"><h1 class="title">Jessa Lab</h1></div>
+    <div class="count" id="count"></div>
+    <div class="seg" role="group" aria-label="Show">
+      <button data-f="todo">To review</button><button data-f="done">Reviewed</button><button data-f="all">All</button><button data-f="judges">Judges</button><button data-f="quotes">Quotes</button>
+    </div>
+    <div class="running" id="running"></div>
+    <div id="rows"></div>
+    <div class="pad"></div>
+  </div>
+  <div class="foot"><div class="wrap"><button class="primary" id="newbtn">New calls</button></div></div>
+</section>
+
+<!-- one call -->
+<section class="view" id="v-call">
+  <div class="wrap">
+    <div class="bar">
+      <button class="round" id="back" aria-label="Back"><svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M10.5 2 2.5 10.5l8 8.5"/></svg></button>
+      <div class="bartitle" id="ctop"></div>
+      <div class="pos" id="cpos"></div>
+    </div>
+    <div id="call"></div>
+    <div class="pad"></div>
+  </div>
+  <div class="vfoot"><div class="vrow">
+    <button class="v good" data-v="good">Good</button><button class="v work" data-v="work" style="flex:1.35">Needs work</button><button class="v bad" data-v="bad">Bad</button>
+    <button class="next" id="next" aria-label="Next call"><svg viewBox="0 0 13 21" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 2l8 8.5-8 8.5"/></svg></button>
+  </div></div>
+</section>
+
+<div class="scrim" id="scrim"></div>
+<!-- teach a line -->
+<div class="sheet" id="teach" role="dialog" aria-modal="true" aria-labelledby="teach-h">
+  <div class="grab"></div>
+  <h4 id="teach-h">Teach Jessa</h4>
+  <div class="quote" id="t-quote"></div>
+  <div id="t-judges"></div>
+  <div class="lbl">What's wrong with it</div>
+  <div class="chips" id="t-tags"></div>
+  <div class="lbl">What she should have said</div>
+  <textarea class="field" id="t-better" rows="3" placeholder="Type the line you'd want"></textarea>
+  <div class="lbl">Why (optional)</div>
+  <textarea class="field" id="t-why" rows="2"></textarea>
+  <div class="srow"><button class="ghost" id="t-del">Clear</button><button class="primary" id="t-save">Save</button></div>
+</div>
+<!-- new calls -->
+<div class="sheet" id="gen" role="dialog" aria-modal="true" aria-labelledby="gen-h">
+  <div class="grab"></div>
+  <h4 id="gen-h">New calls</h4>
+  <div class="lbl">How many</div>
+  <div class="chips" id="g-n"><button class="chip" data-n="4">4</button><button class="chip" data-n="8" aria-pressed="true">8</button><button class="chip" data-n="12">12</button><button class="chip" data-n="20">20</button></div>
+  <div class="lbl">Trade</div>
+  <select class="sel" id="g-trade"><option value="">Mixed trades</option></select>
+  <div class="lbl">What the caller does</div>
+  <select class="sel" id="g-twist"><option value="">Mixed</option></select>
+  <div class="lbl">Or your own idea</div>
+  <input class="field" id="g-custom" placeholder="e.g. asks if they can come today">
+  <div class="srow"><button class="primary" id="g-go">Start</button></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const cap = (s) => s ? s[0].toUpperCase() + s.slice(1) : '';
+const TAGS = ['Too long', 'Sounds robotic', 'Wrong question', 'Missed something', 'Wrong facts', 'Repeated herself', "Shouldn't say this", 'Ended too soon', 'Good line'];
+let CALLS = [], FILTER = localStorage.getItem('lab-filter') || 'todo', CUR = null, TEACH = null;
+
+const reviewed = (c) => !!(c.feedback && (c.feedback.verdict || c.feedback.note || Object.keys(c.feedback.lines || {}).length));
+const shown = () => CALLS.filter((c) => FILTER === 'all' || FILTER === 'judges' || FILTER === 'quotes' || (FILTER === 'done') === reviewed(c));
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => el.classList.remove('on'), 1600); }
+
+async function load() { CALLS = (await (await fetch('api/calls')).json()).calls; route(); }
+
+// ---------- list ----------
+async function renderBoard() {
+  const b = (await (await fetch('api/judges')).json()).board;
+  $('#rows').innerHTML = b.length ? `<div class="card" style="margin-top:16px"><table class="board"><tr><th>Judge</th><th>You agreed</th><th>Calls</th><th>Cost / call</th></tr>${
+    b.map((j) => `<tr><td><b>${esc(j.letter)}</b>${j.name ? ' · ' + esc(j.name) : ''}</td><td>${j.rate === null ? '–' : j.rate + '%'} <span style="color:var(--navy500);font-size:13px">(${j.agree + j.disagree})</span></td><td>${j.calls}</td><td>${j.cost_per_call === null ? '–' : '$' + j.cost_per_call.toFixed(4)}</td></tr>`).join('')
+  }</table><div class="tools" style="margin:12px 0 0">Judges stay letters until you've agreed or disagreed 30 times, so the names don't sway you. Open a call, tap a Jessa line, and tick the judges you agree with.</div></div>`
+    : '<div class="empty">No judges have scored calls yet.</div>';
+}
+let QUOTES = null;
+async function renderQuotes() {
+  if (!QUOTES) QUOTES = (await (await fetch('api/corpus')).json()).items;
+  const k = QUOTES.filter((q) => q.vote === 'keep').length, d = QUOTES.filter((q) => q.vote === 'drop').length;
+  $('#count').textContent = `Real posts the judge learns from: ${k} kept · ${d} dropped · ${QUOTES.length - k - d} to go`;
+  let sec = '';
+  $('#rows').innerHTML = QUOTES.map((q) => {
+    const head = q.section !== sec ? `<div class="qsec">${esc(sec = q.section)}</div>` : '';
+    const meta = q.meta.replace(/\*\*|\[\?\]|\[US\]|---/g, '').replace(/\s+/g, ' ').trim();
+    return `${head}<div class="q ${q.vote}" data-q="${esc(q.id)}"><div class="qt">${esc(q.quote)}</div>
+      <div class="qm">${q.unsure ? '<span class="qf">not sure it\'s real</span>' : ''}${q.us ? '<span class="qf">US</span>' : ''}${esc(q.id)} · ${esc(meta)}${q.link ? ` · <a href="${esc(q.link)}" target="_blank" rel="noopener">source</a>` : ''}</div>
+      <div class="kd"><button data-k="keep" aria-pressed="${q.vote === 'keep'}">Keep</button><button data-k="drop" aria-pressed="${q.vote === 'drop'}">Drop</button></div></div>`;
+  }).join('');
+}
+document.addEventListener('click', async (e) => {
+  const b = e.target.closest('.kd button'); if (!b) return;
+  const card = b.closest('.q'), q = QUOTES.find((x) => x.id === card.dataset.q);
+  q.vote = q.vote === b.dataset.k ? '' : b.dataset.k;
+  card.className = 'q ' + q.vote; card.querySelectorAll('.kd button').forEach((x) => x.setAttribute('aria-pressed', x.dataset.k === q.vote));
+  const k = QUOTES.filter((x) => x.vote === 'keep').length, d = QUOTES.filter((x) => x.vote === 'drop').length;
+  $('#count').textContent = `Real posts the judge learns from: ${k} kept · ${d} dropped · ${QUOTES.length - k - d} to go`;
+  const r = await fetch('api/corpus', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({id: q.id, vote: q.vote})});
+  if (!r.ok) toast('Not saved');
+});
+function renderList() {
+  document.querySelectorAll('.seg button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.f === FILTER));
+  $('.foot').style.display = (FILTER === 'judges' || FILTER === 'quotes') ? 'none' : '';
+  if (FILTER === 'judges') { $('#count').textContent = 'Which judge thinks like you'; return renderBoard(); }
+  if (FILTER === 'quotes') return renderQuotes();
+  const todo = CALLS.filter((c) => !reviewed(c)).length;
+  $('#count').textContent = `${todo} to review · ${CALLS.length - todo} reviewed`;
+  const list = shown();
+  $('#rows').innerHTML = list.length ? `<div class="group">${list.map(row).join('')}</div>` :
+    `<div class="empty">${FILTER === 'todo' ? 'All reviewed. Tap New calls for more.' : 'Nothing here yet.'}</div>`;
+}
+function row(c) {
+  const s = c.scenario || {}, k = s.caller || {}, fb = c.feedback || {};
+  const n = Object.keys(fb.lines || {}).length;
+  const pill = fb.verdict ? `<span class="pill ${fb.verdict}">${{good: 'Good', work: 'Needs work', bad: 'Bad'}[fb.verdict]}</span>`
+             : n ? `<span class="pill noted">${n} note${n > 1 ? 's' : ''}</span>` : '';
+  return `<button class="row" data-id="${esc(c.id)}"><span class="av">${esc((k.name || '?')[0])}</span>
+    <span class="rmain"><span class="rname">${esc(k.name || 'Caller')}</span>
+    <div class="rtitle">${esc(s.title || '')}</div>
+    <div class="rmeta">${c.source === 'real' ? '<b style="color:var(--sage600)">Real call</b> · ' : ''}${esc(cap(s.trade))} · ${esc(s.twist || '')}</div></span>${pill}</button>`;
+}
+
+// ---------- one call ----------
+function renderCall(c) {
+  CUR = c;
+  const s = c.scenario || {}, k = s.caller || {}, b = c.business || {}, fb = c.feedback || {}, lines = fb.lines || {};
+  const list = shown(), i = list.findIndex((x) => x.id === c.id);
+  $('#ctop').textContent = k.name || 'Call';
+  $('#cpos').textContent = i >= 0 ? `${i + 1} / ${list.length}` : '';
+  const talk = c.turns.map((t, idx) => {
+    if (t.who !== 'jessa') return `<div class="ln c"><div class="b">${esc(t.text)}</div></div>`;
+    const f = lines[idx]; const taught = f && (f.better || f.why || (f.tags || []).length);
+    const js = Object.entries(c.judges || {}).map(([l, r]) => [l, (r.lines || {})[idx]]).filter(([, x]) => x);
+    const jrow = js.length ? `<div class="jrow">${js.map(([l, x]) => `<span class="js${x.score < 7 ? ' low' : ''}">${esc(l)} ${x.score}</span>`).join('')}</div>` : '';
+    return `<div class="ln j${taught ? ' taught' : ''}"><button class="b" data-i="${idx}">${esc(t.text)}</button>${jrow}
+      ${taught ? `${(f.tags || []).length ? `<div class="tags">${f.tags.map((x) => `<span class="tag">${esc(x)}</span>`).join('')}</div>` : ''}
+        ${f.better || f.why ? `<div class="fix">${f.better ? `<b>Better:</b> ${esc(f.better)}` : ''}${f.better && f.why ? '<br>' : ''}${f.why ? esc(f.why) : ''}</div>` : ''}` : ''}</div>`;
+  }).join('');
+  const j = c.job;
+  const job = j ? `<div class="card job">
+      ${[['Job', j.problem], ['Name', j.name], ['Suburb', j.suburb], ['Address', j.address], ['Call back', [j.callback_time, j.callback_number].filter(Boolean).join(', on ')], ['Urgency', j.urgency], ['Notes', j.notes]]
+        .filter(([, v]) => v).map(([kk, v]) => `<div><span class="k">${kk}:</span> ${esc(v)}</div>`).join('')}</div>`
+    : `<div class="card job"><span class="k">No job saved.</span></div>`;
+  const tools = (c.tools || []).map((t) => t.name).filter((n) => n !== 'get_current_time');
+  $('#call').innerHTML = `
+    <div class="card"><div class="kick">${c.source === 'real' ? 'Real call · ' : ''}${esc(s.trade)}</div><div class="ctitle">${esc(s.title || '')}</div>
+      <dl class="facts" style="margin:0">
+        <div><dt>Business</dt><dd>${esc(b.name)}, owner ${esc(b.owner)}</dd></div>
+        <div><dt>Caller</dt><dd>${esc(k.name)}, ${esc(k.age)}, ${esc(k.suburb)}. ${esc(cap(k.mood))}</dd></div>
+        <div><dt>Twist</dt><dd>${esc(cap(s.twist))}</dd></div>
+      </dl></div>
+    <div class="sh"><h3>Transcript</h3><span>Tap a Jessa line to teach her</span></div>
+    <div class="talk">${talk}</div>
+    ${tools.length ? `<div class="tools">Tools used: ${esc(tools.join(', '))}</div>` : ''}
+    <div class="sh"><h3>Job saved</h3></div>${job}
+    ${Object.keys(c.judges || {}).length ? `<div class="sh"><h3>Judges on the whole call</h3></div><div class="card" id="jcall">${
+      Object.entries(c.judges).map(([l, r]) => `<div class="jud" data-l="${esc(l)}"><div class="jh">Judge ${esc(l)}<span class="sc">${r.overall ?? '–'}/10</span></div>
+        <div class="jwhy">${esc(r.overall_why)}</div>
+        <div class="ag"><button data-a="agree" aria-pressed="${(fb.judges || {})[l] === 'agree'}">Agree</button><button data-a="disagree" aria-pressed="${(fb.judges || {})[l] === 'disagree'}">Disagree</button></div></div>`).join('')}</div>` : ''}
+    <div class="sh"><h3>Your note</h3></div>
+    <textarea class="note" id="note" placeholder="Anything about this call">${esc(fb.note)}</textarea>
+    <div class="saved" id="saved"></div>`;
+  document.querySelectorAll('.v').forEach((v) => v.setAttribute('aria-pressed', v.dataset.v === fb.verdict));
+  $('#next').disabled = nextId() === null;
+}
+function nextId() {
+  const todo = CALLS.filter((c) => !reviewed(c) && c.id !== CUR?.id);
+  const list = shown(), i = list.findIndex((x) => x.id === CUR?.id);
+  const after = list.slice(i + 1).find((c) => c.id !== CUR?.id);
+  return (FILTER === 'todo' ? todo[0] : after)?.id ?? null;
+}
+
+// ---------- saving ----------
+let saveT;
+async function save(now) {
+  clearTimeout(saveT);
+  const go = async () => {
+    const c = CUR; if (!c) return;
+    const fb = c.feedback || {};
+    const v = document.querySelector('.v[aria-pressed=true]');
+    const body = {id: c.id, verdict: v ? v.dataset.v : '', note: $('#note')?.value ?? fb.note ?? '', lines: fb.lines || {}, judges: fb.judges || {}};
+    $('#saved') && ($('#saved').textContent = 'Saving…');
+    try {
+      const r = await fetch('api/feedback', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)});
+      const out = await r.json(); if (!r.ok) throw new Error(out.error);
+      c.feedback = out; $('#saved') && ($('#saved').textContent = 'Saved');
+    } catch (e) { $('#saved') && ($('#saved').textContent = 'Not saved. Check the connection and try again.'); toast('Not saved'); }
+  };
+  return now ? go() : (saveT = setTimeout(go, 700));
+}
+
+// ---------- teach sheet ----------
+function openSheet(id) { $('#scrim').classList.add('on'); $(id).classList.add('on'); }
+function closeSheets() { $('#scrim').classList.remove('on'); document.querySelectorAll('.sheet').forEach((s) => s.classList.remove('on')); document.activeElement?.blur(); }
+function teach(i) {
+  TEACH = i; const f = (CUR.feedback?.lines || {})[i] || {};
+  $('#t-quote').textContent = CUR.turns[i].text;
+  $('#t-tags').innerHTML = TAGS.map((t) => `<button class="chip" aria-pressed="${(f.tags || []).includes(t)}">${esc(t)}</button>`).join('');
+  $('#t-better').value = f.better || ''; $('#t-why').value = f.why || '';
+  const js = Object.entries(CUR.judges || {}).map(([l, r]) => [l, (r.lines || {})[i]]).filter(([, x]) => x);
+  $('#t-judges').innerHTML = js.length ? `<div class="lbl">What the judges said</div><div class="card" style="margin:0;padding:4px 14px">${js.map(([l, x]) => `<div class="jud" data-l="${esc(l)}">
+      <div class="jh">Judge ${esc(l)}<span class="sc">${x.score}/10</span></div><div class="jwhy">${esc(x.why)}</div>
+      ${x.better ? `<div class="jbet"><b>Better:</b> ${esc(x.better)} <button class="chip usebtn" style="min-height:32px;padding:4px 10px;margin-left:4px" data-better="${esc(x.better)}">Use this</button></div>` : ''}
+      <div class="ag"><button data-a="agree" aria-pressed="${(f.judges || {})[l] === 'agree'}">Agree</button><button data-a="disagree" aria-pressed="${(f.judges || {})[l] === 'disagree'}">Disagree</button></div></div>`).join('')}</div>` : '';
+  openSheet('#teach');
+}
+document.addEventListener('click', (e) => {
+  const use = e.target.closest('.usebtn'); if (use) { $('#t-better').value = use.dataset.better; return; }
+  const ag = e.target.closest('.ag button'); if (!ag) return;
+  const on = ag.getAttribute('aria-pressed') !== 'true';
+  ag.parentElement.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', 'false')); ag.setAttribute('aria-pressed', on);
+  if (ag.closest('#jcall')) { const l = ag.closest('.jud').dataset.l; CUR.feedback = CUR.feedback || {}; CUR.feedback.judges = {...(CUR.feedback.judges || {})};
+    if (on) CUR.feedback.judges[l] = ag.dataset.a; else delete CUR.feedback.judges[l]; save(true); }
+});
+$('#t-tags').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (b) b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'); });
+$('#t-save').onclick = async () => {
+  const tags = [...document.querySelectorAll('#t-tags .chip[aria-pressed=true]')].map((b) => b.textContent);
+  const better = $('#t-better').value.trim(), why = $('#t-why').value.trim();
+  CUR.feedback = CUR.feedback || {}; CUR.feedback.lines = {...(CUR.feedback.lines || {})};
+  const judges = {}; document.querySelectorAll('#t-judges .jud').forEach((j) => { const on = $('.ag button[aria-pressed=true]', j); if (on) judges[j.dataset.l] = on.dataset.a; });
+  if (better || why || tags.length || Object.keys(judges).length) CUR.feedback.lines[TEACH] = {better, why, tags, judges}; else delete CUR.feedback.lines[TEACH];
+  closeSheets(); renderCall(CUR); await save(true); toast('Saved');
+};
+$('#t-del').onclick = async () => { if (CUR.feedback?.lines) delete CUR.feedback.lines[TEACH]; closeSheets(); renderCall(CUR); await save(true); };
+$('#scrim').onclick = closeSheets;
+
+// ---------- events ----------
+document.addEventListener('click', (e) => {
+  const seg = e.target.closest('.seg button'); if (seg) { FILTER = seg.dataset.f; localStorage.setItem('lab-filter', FILTER); renderList(); return; }
+  const r = e.target.closest('.row'); if (r) { location.hash = '#/c/' + r.dataset.id; return; }
+  const line = e.target.closest('.ln.j .b'); if (line) { teach(+line.dataset.i); return; }
+  const v = e.target.closest('.v');
+  if (v) {
+    const on = v.getAttribute('aria-pressed') !== 'true';
+    document.querySelectorAll('.v').forEach((b) => b.setAttribute('aria-pressed', 'false')); v.setAttribute('aria-pressed', on);
+    save(true).then(() => { $('#next').disabled = nextId() === null; if (on) toast(nextId() ? 'Saved. Tap → for the next call' : 'Saved'); });
+  }
+});
+document.addEventListener('input', (e) => { if (e.target.id === 'note') save(); });
+$('#back').onclick = () => { location.hash = ''; };
+$('#next').onclick = () => { const id = nextId(); if (id) location.hash = '#/c/' + id; };
+
+function route() {
+  const m = location.hash.match(/^#\/c\/(.+)$/);
+  const c = m && CALLS.find((x) => x.id === m[1]);
+  $('#v-list').classList.toggle('on', !c); $('#v-call').classList.toggle('on', !!c);
+  if (c) { renderCall(c); window.scrollTo(0, 0); } else renderList();
+}
+window.addEventListener('hashchange', () => { closeSheets(); route(); });
+
+// ---------- new calls ----------
+let N = 8;
+fetch('api/meta').then((r) => r.json()).then((m) => {
+  $('#g-trade').innerHTML += m.trades.map((t) => `<option value="${esc(t)}">${esc(cap(t))}</option>`).join('');
+  $('#g-twist').innerHTML += m.twists.map((t) => `<option value="${esc(t)}">${esc(cap(t))}</option>`).join('');
+});
+$('#g-n').addEventListener('click', (e) => { const b = e.target.closest('.chip'); if (!b) return; N = +b.dataset.n; document.querySelectorAll('#g-n .chip').forEach((x) => x.setAttribute('aria-pressed', x === b)); });
+$('#newbtn').onclick = () => openSheet('#gen');
+$('#g-go').onclick = async () => {
+  const body = {n: N, trade: $('#g-trade').value, twist: $('#g-custom').value.trim() || $('#g-twist').value};
+  const d = await (await fetch('api/generate', {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(body)})).json();
+  closeSheets(); if (!d.ok) toast(d.error); poll();
+};
+let polling = false, seen = -1;
+async function poll() {
+  if (polling) return; polling = true;
+  while (true) {
+    let s; try { s = await (await fetch('api/status')).json(); } catch { break; }
+    const done = s.log.filter((l) => l.startsWith('  done')).length;
+    $('#running').innerHTML = s.running ? `<span class="dot"></span>Making ${s.n} calls · ${done} done` : '';
+    if (done !== seen) { seen = done; const keep = location.hash; await load(); if (location.hash !== keep) location.hash = keep; }
+    if (!s.running) break;
+    await new Promise((r) => setTimeout(r, 3000));
+  }
+  polling = false; seen = -1;
+}
+load(); fetch('api/status').then((r) => r.json()).then((s) => { if (s.running) poll(); });
+</script>
+</body>
+</html>

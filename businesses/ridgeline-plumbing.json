@@ -1,0 +1,32 @@
+{
+  "slug": "ridgeline-plumbing",
+  "name": "Ridgeline Plumbing",
+  "demo": true,
+  "owner": "Dave",
+  "owner_mobile": "+61400000000",
+  "phone_number": "",
+  "trade": "plumbing",
+  "area": "Melbourne's northern and eastern suburbs",
+  "hours": {
+    "text": "Monday to Friday 7am to 5pm, emergencies 24/7",
+    "timezone": "Australia/Melbourne",
+    "open_days": [0, 1, 2, 3, 4],
+    "open": "07:00",
+    "close": "17:00"
+  },
+  "services": "blocked drains, burst pipes, hot water systems, leaking taps and toilets, gas fitting, bathroom renovations",
+  "prices": {
+    "callout": "Call-out fee is $99, which covers the first 30 minutes. After hours emergency call-out is $180."
+  },
+  "not_done": "commercial jobs over three storeys, septic tanks",
+  "faqs": [
+    {"q": "Do you give free quotes?", "a": "Yes, free quotes for renovations and hot water replacements. Small repairs are charged by the call-out fee."},
+    {"q": "Are you licensed?", "a": "Yes, fully licensed and insured with the VBA."},
+    {"q": "Do you do Rheem / Rinnai hot water?", "a": "Yes, all the main brands, gas and electric."}
+  ],
+  "notify": {
+    "email": "dave@example.com",
+    "sms": "+61400000000"
+  },
+  "missed_call_textback": "Hi, it's {owner} from {name}. Sorry I missed your call, I'm on a job. Reply with your name, suburb and what's wrong and I'll call you back {when}."
+}

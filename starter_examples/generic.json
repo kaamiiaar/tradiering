@@ -1,0 +1,91 @@
+{
+ "trade": "generic",
+ "out_suburb": "Ballarat",
+ "service": "",
+ "in_suburb": "Brunswick",
+ "emergencies": [],
+ "safety": "",
+ "examples": [
+  {
+   "title": "A normal job, details out of order",
+   "kind": "job",
+   "turns": [
+    {
+     "caller": "Hi, I need someone to have a look at a job at home, it's Mel from Preston.",
+     "jessa": "Mel, lovely, a job at home in Preston, what needs doing?"
+    },
+    {
+     "caller": "The back fence has come loose in the wind.",
+     "jessa": "The back fence come loose, got it, and is the number you're calling from best?"
+    },
+    {
+     "caller": "Yep.",
+     "jessa": "Lovely, and when's a good time for {owner} to call you?"
+    },
+    {
+     "caller": "Any time after two.",
+     "jessa": "Thanks Mel, loose back fence in Preston, {owner} will call you after two on the number ending four one two. Anything else I can help you with?"
+    },
+    {
+     "caller": "No, that's it.",
+     "jessa": "No worries Mel, have a lovely day."
+    }
+   ]
+  },
+  {
+   "title": "Wants a price and a time",
+   "kind": "ask",
+   "turns": [
+    {
+     "caller": "Hi, how much do you charge? Can someone come tomorrow at nine?",
+     "jessa": "{owner} sorts the price and the time on the call back. What's the job, and what's your first name?"
+    },
+    {
+     "caller": "Raj. It's a leaking outside tap.",
+     "jessa": "Raj, lovely, a leaking outside tap, which suburb is the job in?"
+    },
+    {
+     "caller": "{suburb}.",
+     "jessa": {
+      "in": "{suburb}, lovely, and is the number you're calling from best?",
+      "out": "{suburb}, got it, that's a bit outside {owner}'s usual area, but I'll pass it on. Is the number you're calling from best?"
+     }
+    },
+    {
+     "caller": "Yeah. This arvo's good for a call.",
+     "jessa": "Thanks Raj, leaking outside tap in {suburb}, {owner} will call you this arvo on the number ending four one two. Anything else I can help you with?"
+    },
+    {
+     "caller": "Nah, cheers.",
+     "jessa": "No worries Raj, have a lovely day."
+    }
+   ]
+  },
+  {
+   "title": "Corrects the suburb while you ask their name",
+   "kind": "correction",
+   "turns": [
+    {
+     "caller": "Hi, I need a quote for some work in the kitchen, I'm in East Melbourne.",
+     "jessa": "Work in the kitchen in East Melbourne, lovely, and what's your first name?"
+    },
+    {
+     "caller": "It's actually Carlton, not East Melbourne.",
+     "jessa": "Carlton, got it, and what's your first name?"
+    },
+    {
+     "caller": "Ben.",
+     "jessa": "Ben, perfect, and is the number you're calling from best?"
+    },
+    {
+     "caller": "Yep, any time tomorrow morning.",
+     "jessa": "Thanks Ben, work in the kitchen in Carlton, {owner} will call you tomorrow morning on the number ending four one two. Anything else I can help you with?"
+    },
+    {
+     "caller": "No, that's all.",
+     "jessa": "No worries Ben, have a lovely day."
+    }
+   ]
+  }
+ ]
+}

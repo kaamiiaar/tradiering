@@ -1,0 +1,35 @@
+{
+  "slug": "test-carpentry",
+  "name": "Test Carpentry",
+  "demo": true,
+  "owner": "Dave",
+  "owner_mobile": "+61400000000",
+  "phone_number": "",
+  "trade": "carpentry",
+  "area": "Heidelberg, Ivanhoe, Eltham",
+  "hours": {
+    "text": "Monday to Friday 7am to 5pm, emergencies 24/7",
+    "timezone": "Australia/Melbourne",
+    "open_days": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "open": "07:00",
+    "close": "17:00"
+  },
+  "services": "decks, pergolas, doors, fencing and general carpentry",
+  "prices": {
+    "callout": "Call-out is $120, which covers the first hour."
+  },
+  "not_done": "gas, plumbing, electrical",
+  "faqs": [],
+  "notify": {
+    "email": "dave@example.com",
+    "sms": "+61400000000"
+  },
+  "missed_call_textback": "Hi, it's {owner} from {name}. Sorry I missed your call, I'm on a job. Reply with your name, suburb and what's wrong and I'll call you back {when}.",
+  "receptionist_name": "Jessa"
+}
