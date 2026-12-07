@@ -4,10 +4,13 @@ saved a job with a full callback number, hung up by itself after one goodbye, an
   # terminal 1: a named worker with its own call records (never an unnamed worker on a machine shared with a live deployment: it would take real calls)
   AGENT_NAME=dev-x CALLS_DIR=/tmp/cc-calls .venv/bin/python agent.py start
   # terminal 2:
-  AGENT_NAME=dev-x CALLS_DIR=/tmp/cc-calls .venv/bin/python live_concurrency_test.py [--calls 2]
+  AGENT_NAME=dev-x CALLS_DIR=/tmp/cc-calls .venv/bin/python tools/live_concurrency_test.py [--calls 2]
 
 Exit code 0 when every call passes. Costs about two short calls (AI caller and agent).
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import argparse, asyncio, glob, json, os, sys, time
 import live_test
 
@@ -52,7 +55,7 @@ def check(res: dict, rec: dict | None) -> list[str]:
 async def main(n: int) -> int:
     if not os.environ.get("AGENT_NAME"):
         sys.exit("set AGENT_NAME to your named test worker (never test against the unnamed production worker)")
-    calls_dir = os.environ.get("CALLS_DIR") or os.path.join(os.path.dirname(__file__), "calls")
+    calls_dir = os.environ.get("CALLS_DIR") or os.path.join(ROOT, "calls")
     out = os.path.join("out", "concurrency", time.strftime("%Y%m%d-%H%M%S"))
     os.environ.setdefault("BUSINESS_META", json.dumps({"business": "ridgeline-plumbing"}))
     people = [CALLERS[i % len(CALLERS)] for i in range(n)]

@@ -2,11 +2,14 @@
 model with the old examples.md prompt (EXAMPLES=md) and once with the bank (EXAMPLES=bank, starter pick plus the per-turn pick
 the agent adds), checking the next reply with simple rules. No audio, no LiveKit; one OpenAI chat request per scenario per side.
 
-    .venv/bin/python example_bank_eval.py [--model gpt-4.1-mini] [--repeat 2] [--only ca_deck,el_burning]
+    .venv/bin/python tools/example_bank_eval.py [--model gpt-4.1-mini] [--repeat 2] [--only ca_deck,el_burning]
 
 Needs OPENAI_API_KEY (env or .env). About 40 requests of ~6k tokens for a full run with
 --repeat 1 (a few US cents on gpt-4.1-mini). Results: out/example-bank-eval/<time>.json.
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import argparse, copy, datetime, json, os, re, time, urllib.request
 
 import businesses, example_bank, prompt
@@ -147,7 +150,7 @@ def run(model, repeat, only):
         r = [x for x in rows if x["side"] == side]
         if r:
             print(f"{side}: {sum(x['ok'] for x in r)}/{len(r)} pass, mean prompt tokens {sum(x['prompt_tokens'] or 0 for x in r) // len(r)}")
-    d = os.path.join(os.path.dirname(os.path.abspath(__file__)), "out", "example-bank-eval")
+    d = os.path.join(ROOT, "out", "example-bank-eval")
     os.makedirs(d, exist_ok=True)
     p = os.path.join(d, datetime.datetime.now().strftime("%Y%m%d-%H%M%S") + f"-{model}.json")
     json.dump(rows, open(p, "w"), indent=1)

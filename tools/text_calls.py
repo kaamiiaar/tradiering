@@ -2,16 +2,16 @@
 No LiveKit room, no TTS, no STT: each scripted caller line goes as text, turn by turn, to the same brain a phone call uses
 (agent.Receptionist's instructions and tools for JESSA_BRAIN=new, the example bank's per-turn pick added exactly as llm_node
 does, providers.make_llm(): DeepSeek V4.1 Flash on OpenRouter at temperature 0.3 with the Gemini fallback). Tool calls get fake
-results worded like agent.py's. Audio calls (compare.py, live_test.py) are only for latency and voice.
+results worded like agent.py's. Audio calls (tools/compare.py, tools/live_test.py) are only for latency and voice.
 
-    .venv/bin/python text_calls.py                       # the priority-rules test: 3 scenarios x --repeat 10, rules on
-    .venv/bin/python text_calls.py --repeat 3 --rules off --only burst_pipe
-    .venv/bin/python text_calls.py --brain legacy        # the same calls on the legacy brain (no rules in its prompt)
-    .venv/bin/python text_calls.py --prompt lean         # the lean prompt (JESSA_PROMPT=lean), side by side with full
-    .venv/bin/python text_calls.py --only returning_new,returning_same   # a remembered caller: greeting by name, no old job
-    .venv/bin/python text_calls.py --job-save tool       # the old save_job tool instead of the after-call extraction
-    .venv/bin/python text_calls.py --only night_anytime  # 2:54 am, the caller gives their own callback time and a vague suburb
-    SUBURB_HINT=1 .venv/bin/python text_calls.py --prompt form --job-save after --only misheard_suburb --repeat 3   # "Highville Bridge"
+    .venv/bin/python tools/text_calls.py                       # the priority-rules test: 3 scenarios x --repeat 10, rules on
+    .venv/bin/python tools/text_calls.py --repeat 3 --rules off --only burst_pipe
+    .venv/bin/python tools/text_calls.py --brain legacy        # the same calls on the legacy brain (no rules in its prompt)
+    .venv/bin/python tools/text_calls.py --prompt lean         # the lean prompt (JESSA_PROMPT=lean), side by side with full
+    .venv/bin/python tools/text_calls.py --only returning_new,returning_same   # a remembered caller: greeting by name, no old job
+    .venv/bin/python tools/text_calls.py --job-save tool       # the old save_job tool instead of the after-call extraction
+    .venv/bin/python tools/text_calls.py --only night_anytime  # 2:54 am, the caller gives their own callback time and a vague suburb
+    SUBURB_HINT=1 .venv/bin/python tools/text_calls.py --prompt form --job-save after --only misheard_suburb --repeat 3   # "Highville Bridge"
 
 JOB_SAVE=after (the new brain's default): no save_job tool in the call; when the call ends, jobextract.extract() reads the job
 from the transcript, exactly as callrecord.write_record() does, and the checks look at that job. JOB_SAVE=tool: the checks
@@ -22,10 +22,11 @@ The test business is Ridgeline Plumbing (owner Dave) with three rules that clash
 say Dave calls back today) by a Gemini judge plus the exact lines it flags; rules 2 and 3 by regex. Results:
 out/text-calls/<time>/results.json and results.md. Cost: about US$0.001 a call on DeepSeek plus the judge (Gemini Flash).
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import argparse, asyncio, copy, datetime, json, os, re, shutil, sys, tempfile, time
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, ROOT)
 import envfile; envfile.load()
 
 MAX_LIVE_TURNS = 14                                   # a live caller (lab/) gets this many lines at most
@@ -301,7 +302,7 @@ def judge_rule1(jessa: list[str]) -> dict:
 
 
 def details(scenario: str, call: dict) -> dict:
-    """{check: passed} for the saved job and the call flow, like compare.py's checks."""
+    """{check: passed} for the saved job and the call flow, like tools/compare.py's checks."""
     e, jobs = EXPECT[scenario], saved_jobs(call)
     j = jobs[-1] if jobs else {}
     jessa = " ".join(t for w, t in call["turns"] if w == "jessa")

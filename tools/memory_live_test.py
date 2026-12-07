@@ -2,11 +2,12 @@
 address, confirm the address and use her "after 5pm" preference. Starts its own named worker (mem-test) with its own calls folder
 under out/memory-test/<run>/, so the production worker and real call records are untouched. About US$0.05 to 0.10 a run.
 
-  .venv/bin/python memory_live_test.py
+  .venv/bin/python tools/memory_live_test.py
 """
-import asyncio, json, os, sys, time
-ROOT = os.path.dirname(os.path.abspath(__file__))
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
 sys.path.insert(0, ROOT); os.chdir(ROOT)
+import asyncio, json, os, sys, time
 RUN = os.path.join(ROOT, "out", "memory-test", time.strftime("%Y%m%d-%H%M%S"))
 os.makedirs(RUN, exist_ok=True)
 os.environ.update(CALLER_MEMORY_TEST="1", JESSA_DATA_DIR=os.path.join(RUN, "jessa-data"))

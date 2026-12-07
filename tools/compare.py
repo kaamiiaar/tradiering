@@ -1,16 +1,16 @@
 """Compare receptionist modes on the same scripted calls (cascade = the pipeline, router = the pipeline with
 LLM_ROUTER=on, phonic = Phonic-1).
 
-  .venv/bin/python compare.py                      # both modes, every scenario, one call each
-  .venv/bin/python compare.py --dry-run            # the plan and the expected cost, no calls
-  .venv/bin/python compare.py --modes cascade --only burst_pipe      # one scenario, one mode (cheap harness check)
-  .venv/bin/python compare.py --repeat 2           # each call twice (LLM variance), double the minutes
-  .venv/bin/python compare.py --modes cascade,router   # two-model routing on vs off
-  .venv/bin/python compare.py --modes legacy,new       # JESSA_BRAIN legacy vs new (also: deepseek, gemini alone)
+  .venv/bin/python tools/compare.py                      # both modes, every scenario, one call each
+  .venv/bin/python tools/compare.py --dry-run            # the plan and the expected cost, no calls
+  .venv/bin/python tools/compare.py --modes cascade --only burst_pipe      # one scenario, one mode (cheap harness check)
+  .venv/bin/python tools/compare.py --repeat 2           # each call twice (LLM variance), double the minutes
+  .venv/bin/python tools/compare.py --modes cascade,router   # two-model routing on vs off
+  .venv/bin/python tools/compare.py --modes legacy,new       # JESSA_BRAIN legacy vs new (also: deepseek, gemini alone)
 
 For each mode it starts its own named worker (`agent.py dev` with AGENT_NAME=cmp-<mode>, MODE=<mode>, test calls kept
 in out/compare/<run>/calls so real call records are untouched), then for every scenario an AI caller (Gemini writes the
-lines, ElevenLabs "Steve" says them, same as live_test.py) joins a LiveKit room as audio and the real agent answers.
+lines, ElevenLabs "Steve" says them, same as tools/live_test.py) joins a LiveKit room as audio and the real agent answers.
 No phone line, no SMS (SEND_SMS stays off). The unnamed production worker is not touched: named workers only get
 explicit dispatches.
 
@@ -19,11 +19,13 @@ the agent read the phone number back, seconds from the caller going quiet to the
 how fast the agent stopped talking when the caller cut in, minutes used and the cost estimate. Output:
 out/compare/<run>/results.md (the table), results.json, one wav and txt per call, the worker logs.
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import argparse, asyncio, datetime, glob, json, os, re, statistics, subprocess, sys, time
 
 import live_test                      # loads .env into os.environ, and run_call()
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
 BUSINESS = "ridgeline-plumbing"       # the made-up demo business; the callers ring it
 # US$ per minute for the AI parts of a call (measured for the benchmarks): the pipeline about 0.02 to 0.03, Phonic 0.07 starter.
 COST_PER_MIN = {"cascade": 0.025, "router": 0.025, "phonic": 0.07}   # router: plus its extra LLM cost, measured below

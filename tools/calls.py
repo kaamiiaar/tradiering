@@ -1,12 +1,14 @@
 """Render calls/ into one static, phone-friendly page: out/calls.html (newest first).
 
-  .venv/bin/python calls.py
+  .venv/bin/python tools/calls.py
 Customer data: out/calls.html is gitignored like calls/.
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import datetime, glob, html, json, os
 import businesses
 
-ROOT = os.path.dirname(__file__)
 OUTCOMES = {"job_taken": "Job taken", "emergency_transfer_requested": "Emergency, owner called",
             "no_job_taken": "No job taken"}
 

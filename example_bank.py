@@ -721,7 +721,7 @@ def prefs_block(b: dict) -> str:
 
 def rules_place() -> str:
     """Where the PRIORITY RULES sit in the call-start prompt: "facts" (default: after the business facts, before the general
-    rules and the examples) or "examples" (right above the examples, at the end). For placement tests (text_calls.py)."""
+    rules and the examples) or "examples" (right above the examples, at the end). For placement tests (tools/text_calls.py)."""
     return os.environ.get("RULES_PLACE", "facts").strip().lower()
 
 

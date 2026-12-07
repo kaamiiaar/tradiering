@@ -65,7 +65,7 @@ Every caller line is indexed with its call state (first line or not, job saved o
 
 ## Benchmarks
 
-All numbers come from `compare.py`: an AI caller (Gemini writes the lines and a TTS voice speaks them) rings the real agent over LiveKit using five scripted scenarios: a mobile number read-back, a price question with a street address, a suburb that speech-to-text often gets wrong, a caller talking over the agent, and a burst pipe. "Details right" checks the saved job against the facts the caller was given. "Reply gap" is the time from the caller going quiet to the agent's first audio, including network and noise cancellation. The samples are small (one to three calls per scenario).
+All numbers come from `tools/compare.py`: an AI caller (Gemini writes the lines and a TTS voice speaks them) rings the real agent over LiveKit using five scripted scenarios: a mobile number read-back, a price question with a street address, a suburb that speech-to-text often gets wrong, a caller talking over the agent, and a burst pipe. "Details right" checks the saved job against the facts the caller was given. "Reply gap" is the time from the caller going quiet to the agent's first audio, including network and noise cancellation. The samples are small (one to three calls per scenario).
 
 | Run | Setup | Details right | Median reply gap |
 |---|---|---|---|
@@ -106,11 +106,11 @@ Every call uses the made-up demo business `businesses/ridgeline-plumbing.json` u
 Testing without a phone:
 
 ```bash
-.venv/bin/python text_calls.py --only burst_pipe       # scripted callers as text against the real prompt, tools and model chain
+.venv/bin/python tools/text_calls.py --only burst_pipe       # scripted callers as text against the real prompt, tools and model chain
 .venv/bin/python lab/sim.py --n 4                     # an LLM plays varied callers; review them at lab/server.py
 AGENT_NAME=dev-x .venv/bin/python agent.py dev        # a named worker, then in another terminal:
-AGENT_NAME=dev-x .venv/bin/python live_test.py "a caller with a blocked drain in Coburg" drain
-.venv/bin/python compare.py --dry-run                  # the benchmark harness: plan and cost first
+AGENT_NAME=dev-x .venv/bin/python tools/live_test.py "a caller with a blocked drain in Coburg" drain
+.venv/bin/python tools/compare.py --dry-run                  # the benchmark harness: plan and cost first
 ```
 
 ## Tests
@@ -138,12 +138,13 @@ AGENT_NAME=dev-x .venv/bin/python live_test.py "a caller with a blocked drain in
 | `transfer.py` | Warm transfer to the owner's mobile (`TRANSFER_MODE=warm`, off by default) |
 | `businesses.py`, `businesses/` | Business files, opening hours and number matching |
 | `phonic_mode.py` | Phonic-1 speech-to-speech as an alternative mode |
-| `text_calls.py`, `live_test.py`, `compare.py`, `lab/` | Text calls, AI-caller audio calls, the benchmark harness, and a simulation lab with LLM judges |
+| `tools/` | Run-by-hand harnesses: text calls (`text_calls.py`), AI-caller audio calls (`live_test.py`), the benchmark harness (`compare.py`), fallback-line recording (`make_lines.py`) and a call browser (`calls.py`) |
+| `lab/` | A simulation lab: an LLM plays varied callers, LLM judges and a review page |
 | `scripts/` | Latency and STT bake-offs, end-of-turn replay, hold music and ringback generators |
 | `telephony/` | LiveKit SIP trunk and dispatch setup |
 | `lines/` | Pre-recorded fallback lines and hold music |
 | `data/` | Victorian suburbs with postcodes and centres; common first names |
-| `benchmarks/` | Results from `compare.py` |
+| `benchmarks/` | Results from `tools/compare.py` |
 
 ## Settings
 

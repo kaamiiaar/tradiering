@@ -5,7 +5,7 @@ simulated calls is how the example bank grows.
     .venv/bin/python lab/sim.py --n 8                      # 8 new calls, mixed trades and twists
     .venv/bin/python lab/sim.py --n 4 --trade roofer --twist "asks for the price"
 
-Jessa: the same path as text_calls.py (agent.Receptionist's instructions and tools, the per-turn example pick, DeepSeek with the
+Jessa: the same path as tools/text_calls.py (agent.Receptionist's instructions and tools, the per-turn example pick, DeepSeek with the
 hedge and the Gemini fallback, the after-call job extraction), with the recommended settings (RECOMMENDED_ENV: JESSA_BRAIN=new, JESSA_PROMPT=form).
 The caller: Gemini playing one person from the scenario, line by line, so the call goes wherever Jessa takes it.
 Each call is one JSON file in lab/data/calls/. Cost: about US$0.002 a call (DeepSeek, Gemini Flash, the job extraction).

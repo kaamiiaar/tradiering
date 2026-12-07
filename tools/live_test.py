@@ -1,11 +1,14 @@
 """Live test call: a simulated caller joins a LiveKit room, the real agent (agent.py dev, running) answers,
 and both sides are recorded on one timeline, so you hear the real turn-taking and latency.
 
-  .venv/bin/python live_test.py "<what the caller wants>" <name>     -> out/live/<name>.wav + .txt
+  .venv/bin/python tools/live_test.py "<what the caller wants>" <name>     -> out/live/<name>.wav + .txt
 
-`run_call()` is also what compare.py uses: it takes a caller persona (fixed facts), can make the caller talk over the
+`run_call()` is also what tools/compare.py uses: it takes a caller persona (fixed facts), can make the caller talk over the
 agent mid-sentence, and returns the transcript, the reply gaps and how fast the agent stopped talking.
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import asyncio, os, sys, time, json, wave, urllib.request
 import numpy as np
 import audioutil
@@ -65,7 +68,7 @@ async def run_call(scenario: str, name: str, *, persona: str | None = None, inte
     caller starts this line over it. Returns room, transcript, gaps, interrupt result, wav path and the call length."""
     room_name = f"{room_prefix}-{name}-{int(time.time())}"
     token = api.AccessToken().with_identity("caller").with_name("Caller").with_grants(api.VideoGrants(room_join=True, room=room_name))
-    agent_name = agent_name or os.environ.get("AGENT_NAME")   # passed in when several calls run at once (compare.py --parallel)
+    agent_name = agent_name or os.environ.get("AGENT_NAME")   # passed in when several calls run at once (tools/compare.py --parallel)
     if agent_name:   # test against my own worker: explicit dispatch in the token (also stops the unnamed worker auto-joining)
         token = token.with_room_config(api.RoomConfiguration(agents=[api.RoomAgentDispatch(
             agent_name=agent_name, metadata=metadata if metadata is not None else os.environ.get("BUSINESS_META", ""))]))

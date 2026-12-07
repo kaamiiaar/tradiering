@@ -5,7 +5,7 @@
   record says no number was given.
 - CallTimers: the maximum call length (polite wrap-up, then a hang-up), the silence cutoff (one "are you still
   there?", then a hang-up) and a stall check (the caller spoke and nothing came back).
-- Fallback lines: short pre-recorded clips (lines/*.wav, made by make_lines.py) for when a provider fails, so the
+- Fallback lines: short pre-recorded clips (lines/*.wav, made by tools/make_lines.py) for when a provider fails, so the
   caller hears something even if text-to-speech itself is down.
 """
 import os, re, wave
@@ -261,7 +261,7 @@ LINES = {
 
 
 def line_path(key: str, model: str | None = None) -> str:
-    """lines/<key>.wav (Flash), or lines/<model>/<key>.wav for a v3/v4 voice model (make_lines.py with ELEVEN_MODEL set)."""
+    """lines/<key>.wav (Flash), or lines/<model>/<key>.wav for a v3/v4 voice model (tools/make_lines.py with ELEVEN_MODEL set)."""
     return os.path.join(LINES_DIR, model, f"{key}.wav") if model else os.path.join(LINES_DIR, f"{key}.wav")
 
 

@@ -5,8 +5,11 @@ A text model plays the caller (ElevenLabs "Steve" voice). The receptionist is ei
   - realtime (--realtime): Gemini Live speaks directly with a stock Google voice
 Output: out/<name>.wav plus a transcript.
 
-  .venv/bin/python sample_call.py "<what the caller wants>" <name> [--realtime --voice Kore]
+  .venv/bin/python tools/sample_call.py "<what the caller wants>" <name> [--realtime --voice Kore]
 """
+import os, sys
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))   # this script lives in tools/; work from the repo root
+sys.path.insert(0, ROOT); os.chdir(ROOT)
 import asyncio, os, wave, json, argparse, urllib.request, base64
 from google import genai
 from google.genai import types

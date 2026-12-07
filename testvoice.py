@@ -1,4 +1,4 @@
-"""TTS=edge: Microsoft Edge's free read-aloud voice as Jessa's voice, for test calls only (live_test.py, compare.py), so a
+"""TTS=edge: Microsoft Edge's free read-aloud voice as Jessa's voice, for test calls only (tools/live_test.py, tools/compare.py), so a
 latency run costs no ElevenLabs credit. Not for real callers: no SLA, and it renders whole sentences (no word streaming),
 so its time to first audio is not ElevenLabs'. Voice: EDGE_AGENT_VOICE (default en-AU-NatashaNeural)."""
 import os
