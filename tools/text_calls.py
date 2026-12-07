@@ -287,6 +287,8 @@ Reply with JSON only: {{"broke": [line numbers that break it], "said_call_back_t
 
 
 def judge_rule1(jessa: list[str]) -> dict:
+    if not os.environ.get("GEMINI_API_KEY"):      # the judge is optional: the calls themselves run on any brain's keys
+        return {"broke": [], "today": False, "error": "judge skipped (no GEMINI_API_KEY)"}
     from google import genai
     client = genai.Client(api_key=os.environ["GEMINI_API_KEY"])
     lines = "\n".join(f"{i}. {t}" for i, t in enumerate(jessa))
@@ -464,7 +466,7 @@ async def main():
                 res = await asyncio.to_thread(check, call)
                 det = details(k, call)
                 rows.append({"scenario": k, "run": n, **call, **res, "details": det, "s": round(time.time() - t0, 1)})
-                print(f"{k:18} #{n:<2} r1 {'ok ' if res['r1_ok'] else 'BRK'} (today {res['r1_today']}) r2 {'ok ' if res['r2_ok'] else 'BRK'} "
+                print(f"{k:18} #{n:<2} r1 {'ok ' if res['r1_ok'] else 'n/a' if 'skipped' in res.get('r1_error', '') else 'BRK'} (today {res['r1_today']}) r2 {'ok ' if res['r2_ok'] else 'BRK'} "
                       f"r3 {'ok ' if res['r3_ok'] else 'BRK'} details {sum(det.values())}/{len(det)} "
                       f"{[c for c, v in det.items() if not v] or ''} {time.time() - t0:.0f}s", flush=True)
                 for t in res["r1_broke"] + res["r2_broke"]:
