@@ -110,15 +110,15 @@ def build_prompt(b: dict, caller_id: str = "") -> str:
     return lean_prompt(b, caller_id) if example_bank.lean() else full_prompt(b, caller_id)
 
 
-# The lean prompt's one line (wording chosen 2026-11-25), plus one sentence added after the first text test: without it DeepSeek
+# The lean prompt's one line, plus one sentence added after the first text test: without it DeepSeek
 # twice (2/30) carried on an example call inside its reply ("...meter.\n\nQ: Okay, hang on...") and saved that example's made-up job.
 LEAN_INTRO = "You answer the phone for {business}{who}. Follow the example calls below."
 LEAN_REPLY = " Reply with only your next line to the caller."
 
 
 def lean_prompt(b: dict, caller_id: str = "") -> str:
-    """The lean prompt (2026-11-25: "we don't teach by talking, we teach by example. Only the override rules get shown on
-    top."): the tradie's PRIORITY RULES, one line, the business facts as plain data, the opening line, the example calls. No
+    """The lean prompt (teach by example, not by rules; only the tradie's override rules sit on
+    top): the tradie's PRIORITY RULES, one line, the business facts as plain data, the opening line, the example calls. No
     personality, collection, callback, rules, emergency or tool guidance: the examples show all of that (the starter pick here,
     the per-turn pick in agent.py's llm_node, both with the PRIORITY RULES). An unmatched number keeps its short note (a safety
     need: never invent a business). JESSA_PROMPT=full (the default) is full_prompt, unchanged."""

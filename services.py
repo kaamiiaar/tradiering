@@ -1,15 +1,14 @@
-"""What a tradie offers, as a list (2026-11-26: "we need to include more information on the services user provides ...
-later on we will make this generic and modular, so ai also knows what services that tradie offers").
+"""What a tradie offers, as a list, so the receptionist knows which jobs the business takes.
 
 The business file keeps two fields:
-- "service_list": the structured list, [{"name": "Carpet", "note": "supply and install", "on": true}, ...]. The app's Services
-  screen (GET/POST /app/services) edits it. "on": false keeps a service in the list but Jessa treats it as not offered.
+- "service_list": the structured list, [{"name": "Carpet", "note": "supply and install", "on": true}, ...]. A settings screen
+  can edit it. "on": false keeps a service in the list but Jessa treats it as not offered.
 - "services": the old one-line string, kept in step (the names that are on, with their notes) so everything that still reads it
-  (prompt.py, the chat's get_settings, the prices card, example_bank.trade_of) keeps working.
+  (prompt.py, example_bank.trade_of) keeps working.
 An old business with only the string is read as a list (split on commas), so nothing needs migrating first.
 
 Starter lists per trade live in STARTERS, keyed by example_bank's trade keys (plumber, electrician, flooring, ...): add a trade
-by adding its list. Only flooring has one so far.
+by adding its list.
 """
 import re
 

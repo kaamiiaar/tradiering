@@ -6,7 +6,7 @@ from unittest import mock
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 import soundalike, suburbs, jobextract  # noqa: E402
 
-REAL = {"Highville Bridge": "Heidelberg", "Carson": "Carlton"}      # Deepgram nova-3 on real test calls 2026-11-26
+REAL = {"Highville Bridge": "Heidelberg", "Carson": "Carlton"}      # Deepgram nova-3 on real test calls
 
 # what phone speech-to-text plausibly writes for a suburb it doesn't expect: split words, real words, near spellings
 MADE_UP = {

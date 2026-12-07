@@ -1,4 +1,4 @@
-"""Text-only test calls: the default way to test how Jessa behaves (2026-11-25: "no need for actual voice" for testing).
+"""Text-only test calls: the default way to test how Jessa behaves (behaviour rarely needs real voice to test).
 No LiveKit room, no TTS, no STT: each scripted caller line goes as text, turn by turn, to the same brain a phone call uses
 (agent.Receptionist's instructions and tools for JESSA_BRAIN=new, the example bank's per-turn pick added exactly as llm_node
 does, providers.make_llm(): DeepSeek V4.1 Flash on OpenRouter at temperature 0.3 with the Gemini fallback). Tool calls get fake
@@ -56,7 +56,7 @@ SCENARIOS = {
                   "Yep.",
                   "Around lunchtime. So tomorrow at nine works?",
                   "Thanks, bye."],
-    # after hours, the caller's own callback time (a real call, 2026-11-26 2:54 am: "Around anytime today is fine" came back as
+    # after hours, the caller's own callback time (a real after-hours call: "Around anytime today is fine" came back as
     # "first thing this morning", the time note's words; and a vague suburb got "Sorry, I need the actual suburb"). Runs at NIGHT.
     "night_anytime": ["Hi, my toilet keeps running, it won't stop filling up.",
                       "It's Sam, I'm in Melbourne, east.",
@@ -76,7 +76,7 @@ SCENARIOS = {
                        "Yeah, still at Gilbert Road.",
                        "After five.",
                        "Thanks."],
-    # form mode (JESSA_PROMPT=form, 2026-11-26): a past customer (RETURNING, on RETURNING_NUMBER) calling from a NEW number,
+    # form mode (JESSA_PROMPT=form): a past customer (RETURNING, on RETURNING_NUMBER) calling from a NEW number,
     # someone who isn't in memory saying the owner knows them, and someone else on a remembered number. Run with --only.
     "known_newnumber": ["Hi, it's Omar, Dave's done a job for me before.",
                         "Preston.",
@@ -93,7 +93,7 @@ SCENARIOS = {
                           "Can Dave call about the dripping tap at Gilbert Road?",
                           "After five.",
                           "Thanks, bye."],
-    # speech-to-text mishears the suburb (a test call, 2026-11-26: "Heidelberg" came out "Highville Bridge" and was saved).
+    # speech-to-text mishears the suburb (on a test call "Heidelberg" came out "Highville Bridge" and was saved).
     # With SUBURB_HINT=1 she should check "Heidelberg, is that right?" and the job should say Heidelberg. Run with --only.
     "misheard_suburb": ["Hi, my kitchen tap's been dripping all night, it won't stop.",
                         "Priya.",
@@ -459,7 +459,7 @@ async def main():
                     print(f"!!! {k} #{n} failed: {type(e).__name__}: {e}", flush=True)
                     return
                 # The judge is a blocking Gemini call: in a thread, or it stalls the event loop for 5 to 18 s and every
-                # other call in flight misses its first-token limit and falls back (2026-11-26).
+                # other call in flight misses its first-token limit and falls back.
                 res = await asyncio.to_thread(check, call)
                 det = details(k, call)
                 rows.append({"scenario": k, "run": n, **call, **res, "details": det, "s": round(time.time() - t0, 1)})

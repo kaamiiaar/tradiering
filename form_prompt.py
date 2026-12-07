@@ -1,5 +1,4 @@
-"""JESSA_PROMPT=form (2026-11-26: "we dont need examples, we need a form! ... greeting, goodbye, filling out form of
-information about the person calling, that's it").
+"""JESSA_PROMPT=form: no example calls, just a form to fill in. A greeting, the caller's details, a goodbye, nothing else.
 
 Two short prompts, picked at call start:
 - a new caller: the greeting, then a form filled one field at a time (job, name, suburb, number, time), then the goodbye;

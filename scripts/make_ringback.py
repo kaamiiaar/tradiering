@@ -1,5 +1,5 @@
 """lines/ringback_au.wav: the Australian ringback tone the caller hears while Jessa rings the owner for a transfer
-(2026-11-26: a normal phone ring instead of hold music for a short transfer; Retell's default is a ringtone too).
+(a normal phone ring instead of hold music for a short transfer; Retell's default is a ringtone too).
 400 Hz + 450 Hz together (the standard Australian ring tone), cadence 0.4 s on, 0.2 s off, 0.4 s on, 2.0 s off, one 3 s
 cycle that loops. Generated here, so no licence is needed. 16 kHz mono 16-bit, each tone about -19 dBFS, 5 ms ramps."""
 import os

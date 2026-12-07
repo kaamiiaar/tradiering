@@ -4,7 +4,7 @@ code (no samples, no recordings, nothing downloaded), so the project owns it out
 
   .venv/bin/python scripts/make_hold_music.py            # writes lines/hold_music.wav and prints its loudness
 
-What it is (2026-11-26: "industry standard" hold music): a calm instrumental, no vocals: a soft electric-piano
+What it is (conventional hold music): a calm instrumental, no vocals: a soft electric-piano
 arpeggio over a slow pad, F - Dm - Bb - C at 72 bpm, 4 bars of 3.3 s = a 13.3 s loop. Phone lines carry about 300 to
 3,400 Hz, so everything is band-limited to 280-3,300 Hz (no heavy bass, no sharp highs). Built circularly (every note's
 tail wraps to the start, and the filters work on the whole loop as one cycle), so it loops with no seam. Normalised to

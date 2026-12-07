@@ -1,4 +1,4 @@
-"""Compare receptionist modes on the same scripted calls (cascade = our pipeline, router = the pipeline with
+"""Compare receptionist modes on the same scripted calls (cascade = the pipeline, router = the pipeline with
 LLM_ROUTER=on, phonic = Phonic-1).
 
   .venv/bin/python compare.py                      # both modes, every scenario, one call each
@@ -25,7 +25,7 @@ import live_test                      # loads .env into os.environ, and run_call
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 BUSINESS = "ridgeline-plumbing"       # the made-up demo business; the callers ring it
-# US$ per minute for the AI parts of a call (measured 2026-11-08): our pipeline about 0.02 to 0.03, Phonic 0.07 starter.
+# US$ per minute for the AI parts of a call (measured for the benchmarks): the pipeline about 0.02 to 0.03, Phonic 0.07 starter.
 COST_PER_MIN = {"cascade": 0.025, "router": 0.025, "phonic": 0.07}   # router: plus its extra LLM cost, measured below
 # A compare "mode" is a set of env vars for agent.py; router is the cascade with two-model routing on.
 VARIANTS = {"cascade": {"MODE": "cascade"}, "router": {"MODE": "cascade", "LLM_ROUTER": "on"}, "phonic": {"MODE": "phonic"},
@@ -43,9 +43,9 @@ VARIANTS = {"cascade": {"MODE": "cascade"}, "router": {"MODE": "cascade", "LLM_R
             "new-dyn": {"MODE": "cascade", "TTS": "edge", "JESSA_BRAIN": "new", "STT_PROVIDER": "elevenlabs", "STT_FALLBACK": "livekit",
                         "ENDPOINTING_MODE": "dynamic", "ENDPOINTING_MAX_S": "1.5"}}
 SWAPS_LLM = ("router", "deepseek", "gemini", "new", "new-scribe", "new-dg", "new-dyn")   # cascade variants whose total = cascade's estimate - its LLM + theirs
-# US$ per million tokens (input, cached input, output). LiveKit Inference: livekit.io/pricing/inference, 2026-11-12.
-# Direct: OpenRouter's model list (openrouter.ai/api/v1/models), 2026-11-24. DeepSeek's is the listed (cheapest host)
-# price; the hosts OpenRouter may pick under our routing rules range up to about 0.30 in / 1.20 out.
+# US$ per million tokens (input, cached input, output). LiveKit Inference: livekit.io/pricing/inference (check for changes).
+# Direct: OpenRouter's model list (openrouter.ai/api/v1/models). DeepSeek's is the listed (cheapest host)
+# price; the hosts OpenRouter may pick under the routing rules range up to about 0.30 in / 1.20 out.
 LLM_PRICES = {"openai/gpt-4.1-mini": (0.40, 0.10, 1.60), "openai/gpt-4.1": (2.00, 0.50, 8.00),
               "openai/gpt-4.1-nano": (0.10, 0.025, 0.40),
               "deepseek/deepseek-v4.1-flash-1017": (0.03, 0.001, 0.20),

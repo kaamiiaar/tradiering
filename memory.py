@@ -32,8 +32,8 @@ def enabled() -> bool:
 
 
 def skipped(number: str) -> bool:
-    """CALLER_MEMORY_SKIP: comma list of numbers always treated as a new caller, never remembered (testing;
-    2026-11-26: "for just my number, every time treat me as new customer pls for testing")."""
+    """CALLER_MEMORY_SKIP: comma list of numbers always treated as a new caller, never remembered (handy
+    for testing from your own phone)."""
     n = e164(number)
     return bool(n) and n in {e164(x) for x in os.environ.get("CALLER_MEMORY_SKIP", "").split(",") if x.strip()}
 
@@ -280,8 +280,8 @@ def _said(what: str) -> str:
 
 
 def prompt_block(note: dict | None, business: dict, today: datetime.date | None = None) -> str:
-    """The text added to Jessa's instructions for a returning caller ('' for a new one). 2026-11-26: "it should just
-    know their name that's it and pick up and see what they want": the greeting is the usual one with their name, and earlier
+    """The text added to Jessa's instructions for a returning caller ('' for a new one). She
+    should just know their name and ask what they need: the greeting is the usual one with their name, and earlier
     jobs are background she uses only once the caller brings them up."""
     if not note or not worth_keeping(note):
         return ""

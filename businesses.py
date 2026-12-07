@@ -87,7 +87,7 @@ from zoneinfo import ZoneInfo
 # Settings changes what callers hear with no stale "this is Jessa" text saved. A custom greeting may use
 # the same {business} and {name} placeholders.
 DEFAULT_GREETING = "Hi, thanks for calling {business}, this is {name}, how can I help?"
-OLD_DEFAULT_GREETINGS = ("Hi, {business}, this is {name}, how can I help?",)   # saved by the greeting card before 2026-11-24
+OLD_DEFAULT_GREETINGS = ("Hi, {business}, this is {name}, how can I help?",)   # an older default greeting, still found in saved business files
 
 
 # The old default ("Hi, {business}, this is {name}, how can I help?") however it was saved: filled in with any names, as the old
@@ -99,7 +99,7 @@ def _filled_old_default(g: str) -> bool:
     """g is an old default as it was saved: filled in with the business and receptionist names of the day. Matched by its
     shape, not by today's names: a business or receptionist renamed since still has the old names baked in, and comparing
     with today's names missed it, so callers heard the old default word for word ("Hi, Hartwell, this is TradieRing, how can
-    I help?", a test call, 2026-11-25) with no "thanks for calling"."""
+    I help?") with no "thanks for calling"."""
     return bool(_OLD_DEFAULT_SHAPE.fullmatch(g.strip()))
 
 

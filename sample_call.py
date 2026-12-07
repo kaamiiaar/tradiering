@@ -26,7 +26,7 @@ def env():
     import envfile; envfile.load()
 
 
-# Calmer delivery for the receptionist: higher stability, no style exaggeration (2026-10-25: "dial it down").
+# Calmer delivery for the receptionist: higher stability, no style exaggeration.
 CALM = {"stability": 0.7, "similarity_boost": 0.75, "style": 0.0, "use_speaker_boost": True}
 
 

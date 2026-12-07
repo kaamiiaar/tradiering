@@ -1,8 +1,8 @@
 """Which models hear (speech-to-text) and think (the text model) for Jessa, chosen by env. Used by agent.py.
 
 JESSA_BRAIN=legacy (the default) | new: one switch for the whole setup (brain_defaults below); the settings here
-still override it one by one. Defaults are exactly the LiveKit Inference setup of 2026-11-24 (Deepgram nova-3 en-AU,
-openai/gpt-4.1-mini), so an unset env changes nothing. Direct provider calls (our own keys, no LiveKit Inference in between),:
+still override it one by one. Defaults are the plain LiveKit Inference setup (Deepgram nova-3 en-AU,
+openai/gpt-4.1-mini), so an unset env changes nothing. Direct provider calls (your own keys, no LiveKit Inference in between),:
 
   LLM_PROVIDER     livekit (default) | openrouter | gemini
   LLM_MODEL        the primary's model; default per provider (DEFAULT_LLM_MODELS). "google-direct:<model>" still works.
@@ -12,9 +12,9 @@ openai/gpt-4.1-mini), so an unset env changes nothing. Direct provider calls (ou
   LLM_FIRST_TOKEN_S  4 (1.5 with JESSA_BRAIN=new, pinned to a fast host): a model with no text or tool call by then hands the turn to the next one.
   LLM_DOWN_S       300: a refused key, used-up credit or quota skips that provider this long.
   LLM_HEDGE_HOSTS  "" (off, the default) | comma list of OpenRouter hosts, e.g. "coreweave/fp8,google-vertex/global"
-                   (the two steadiest after Parasail in a bench of 2026-11-26): a hedged request
-                   (2026-11-26: "if deepseek fails we should have next availability zone of deepseek provider
-                   ... instead of going to gemini"). The turn goes to the primary's hosts as usual; if no first text or
+                   (the two steadiest after Parasail in a latency bench): a hedged request,
+                   so a slow DeepSeek host hands over to another DeepSeek host before falling
+                   back to a different model. The turn goes to the primary's hosts as usual; if no first text or
                    tool call by LLM_HEDGE_S, the same request also goes to the next hedge host, and whichever speaks
                    first is used (the other is cancelled before it says anything). Only when all of them miss
                    LLM_FIRST_TOKEN_S (counted from the first request) does the turn go to the next model. An error from
@@ -27,14 +27,14 @@ openai/gpt-4.1-mini), so an unset env changes nothing. Direct provider calls (ou
                    OpenRouter host routing; by default no DeepSeek-run or other Chinese-cloud hosts, no prompt
                    storage, zero-data-retention hosts only. JESSA_BRAIN=new pins the order to the fast hosts
                    (OPENROUTER_ORDER=parasail,together,nebius, OPENROUTER_FALLBACKS=off: no other host), so every turn
-                   of a call lands on the same host and its prompt cache (2026-11-26).
+                   of a call lands on the same host and its prompt cache.
   JOB_SAVE         tool | after (default with JESSA_BRAIN=new and an OpenRouter key): "after" drops the save_job tool and
                    reads the job from the transcript once the call ends (jobextract.py, JOB_EXTRACT_TIMEOUT_S 10).
   LLM_REASONING    "" (the model's default) | off | minimal | low | medium | high: OpenRouter's reasoning setting.
   LLM_STOP         comma list of stop sequences, "\\n" for a newline. Default with LLM_REASONING=off: "\\nQ:,\\nA:,\\n→", so
                    she can't carry on into an example call's next line.
 
-  STT_PROVIDER     livekit (default again, 2026-11-26: "then let's do exactly that";
+  STT_PROVIDER     livekit (default;
                    LiveKit Inference, STT_MODEL, default deepgram/nova-3 en-AU with the business's keyterms; its final
                    words arrive about 0.35 s after speech ends, Scribe's 0.82 s from the US) | elevenlabs (Scribe direct,
                    ELEVENLABS_API_KEY, STT_ELEVEN_MODEL default scribe_v3_live) | deepgram (direct, DEEPGRAM_API_KEY).
@@ -90,11 +90,11 @@ def brain() -> str:
 
 
 def brain_defaults(name: str | None = None) -> dict:
-    """The env defaults a brain stands for. legacy (the default): nothing, so everything is exactly the live version
-    of 2026-11-24 (LiveKit Inference gpt-4.1-mini, examples.md, no Teach Jessa rules in
+    """The env defaults a brain stands for. legacy (the default): nothing, so everything is the original setup
+    (LiveKit Inference gpt-4.1-mini, examples.md, no tradie rules in
     the prompt). new: direct models with the fallback chain (DeepSeek V4.1 Flash on OpenRouter when OPENROUTER_API_KEY
     is set, pinned to the fast hosts with thinking off (FAST_HOST), else Gemini 3.5 Flash Lite; low temperature), the example bank and the tradie's own rules word for word as PRIORITY
-    RULES above the examples (TEACH_RULES; 2026-11-25)."""
+    RULES above the examples (TEACH_RULES)."""
     if (name or brain()) != "new":
         return {}
     if not os.environ.get("OPENROUTER_API_KEY"):
@@ -102,18 +102,18 @@ def brain_defaults(name: str | None = None) -> dict:
     return {"LLM_PROVIDER": "openrouter", "LLM_TEMPERATURE": "0.2", "EXAMPLES": "bank", "TEACH_RULES": "on", **FAST_HOST}
 
 
-# The fast DeepSeek hosts, in order (2026-11-26: "lock it to fast server then.. keeps cache warm too"). Bench of
-# 2026-11-25: Parasail first token p50 0.71 s, Together 0.87, Nebius 0.89; OpenRouter's default routing p50 2.06, p90 6.23,
+# The fast DeepSeek hosts, in order: pinning to them is faster and keeps the prompt cache warm. In a latency bench
+# Parasail first token p50 0.71 s, Together 0.87, Nebius 0.89; OpenRouter's default routing p50 2.06, p90 6.23,
 # a different host per call. No fallback to other hosts: when all three fail the turn goes to the next model (Gemini).
 # With one host the first-token limit can be tight, so a stalled request hands over quickly. Thinking off (with the stop
-# sequences, stop_sequences): text calls 2026-11-26, 30 each, first token median 0.41 s against 1.08 s on main, same or better
+# sequences, stop_sequences): text calls, 30 each, first token median 0.41 s against 1.08 s on main, same or better
 # accuracy; with thinking on, Parasail took 1.0 to 1.5 s and the save turn often passed the 1.5 s limit.
 FAST_HOST = {"OPENROUTER_ORDER": "parasail,together,nebius", "OPENROUTER_FALLBACKS": "off", "LLM_FIRST_TOKEN_S": "1.5",
              "LLM_REASONING": "off"}
 
 
 def job_save() -> str:
-    """JOB_SAVE: how the job gets saved. "after" (default with JESSA_BRAIN=new; 2026-11-26): no save_job tool during
+    """JOB_SAVE: how the job gets saved. "after" (default with JESSA_BRAIN=new): no save_job tool during
     the call; jobextract.py fills the job from the transcript once the call has ended, so she never waits on a tool round.
     "tool" (default with legacy): the save_job tool, as before. "after" needs OPENROUTER_API_KEY (the extraction runs on the
     same pinned DeepSeek); without it the tool stays."""
@@ -326,7 +326,7 @@ def with_profile(chat_ctx: llm.ChatContext, provider: str, model: str) -> llm.Ch
 # ------------------------------------------------------------------ the call-start line (prompt cache routing)
 # OpenRouter keeps a conversation on one host by hashing its first system and first user message, and on Parasail that
 # also decides which cached copy a request can reuse: a warm-up sent before the caller speaks only helped once the first
-# user message was the same in the warm-up and in every real turn (measured 2026-11-26: turn 1 after a warm-up cached
+# user message was the same in the warm-up and in every real turn (measured: turn 1 after a warm-up cached
 # 0 of 6,242 tokens, with this line 4,096 of 6,256). So a phone call (one that starts with Jessa's opening line) gets
 # this fixed line as its first user message, the same in every request of every call.
 CALL_START = "(The phone rings and you pick up.)"
@@ -431,7 +431,7 @@ class ChainLLM(llm.LLM):
         self.links[0].llm.prewarm(loop=loop)
 
     async def warm(self, chat_ctx: llm.ChatContext, tools: list | None = None, timeout: float = 6.0) -> dict | None:
-        """Warm the first model for this call (2026-11-26: "keeps cache warm too"): one request of one output
+        """Warm the first model for this call: one request of one output
         token with this call's exact prefix (system prompt, the model's add-on, tools, opening line), sent while the
         greeting plays, so the connection is open and the host has the prefix cached before the caller's first words.
         Same HTTP client and routing as the real requests, but its own LLM object, so it adds no line to the call's
@@ -688,8 +688,8 @@ def stt_chain() -> list[str]:
     return chain
 
 
-# Words callers use for each of the app's 10 trades (example_bank.TRADES), sent as keyterms so speech-to-text expects
-# them: on real test calls 2026-11-25) nova-3 heard "flooring" as "flowing" twice and "hybrid flooring" as "high
+# Words callers use for each of the 10 supported trades (example_bank.TRADES), sent as keyterms so speech-to-text expects
+# them: on real test calls nova-3 heard "flooring" as "flowing" twice and "hybrid flooring" as "high
 # flowing". Most important first (a short list keeps the start). Short, distinctive words only; common words gain nothing.
 TRADE_KEYTERMS: dict[str, list[str]] = {
     "plumber": ["plumber", "plumbing", "hot water system", "blocked drain", "burst pipe", "leaking tap", "toilet", "cistern",
@@ -726,8 +726,8 @@ TRADE_KEYTERMS: dict[str, list[str]] = {
                  "shelving", "TV mounting", "curtain rails", "blinds", "plaster repair", "silicone", "door handle", "deck repair",
                  "pressure washing", "picture hanging", "rubbish removal", "lock"],
 }
-CALLER_WORDS = ["arvo"]      # real test calls 2026-11-26
-KEYTERM_MAX = 100             # Scribe v3 Live: at most 100 terms and 1,000 characters (tested 2026-11-26)
+CALLER_WORDS = ["arvo"]      # heard on real test calls
+KEYTERM_MAX = 100             # Scribe v3 Live: at most 100 terms and 1,000 characters (tested)
 KEYTERM_MAX_CHARS = 950       # under Scribe's 1,000
 KEYTERM_SUBURBS = 10          # the business's own listed suburbs (Scribe)
 # Deepgram (nova-3, Flux) takes keyterms up to about 500 tokens in all. A conservative count (deepgram_tokens) kept under
@@ -735,7 +735,7 @@ KEYTERM_SUBURBS = 10          # the business's own listed suburbs (Scribe)
 DEEPGRAM_TOKENS = 420
 DEEPGRAM_SUBURBS = 55         # suburbs for Deepgram: the business's own, then nearby ones (or the list below for all-of-Melbourne)
 # Melbourne suburbs for a business that covers all of Melbourne, most often said (and misheard) first: the inner city, then the
-# big ones in each direction. On real test calls of 2026-11-26 nova-3 heard "Carlton" as "Carson".
+# big ones in each direction. On real test calls nova-3 heard "Carlton" as "Carson".
 MELBOURNE_SUBURBS = [
     "Carlton", "East Melbourne", "Richmond", "Fitzroy", "Collingwood", "Brunswick", "Coburg", "Preston", "Northcote",
     "Thornbury", "Reservoir", "Bundoora", "Heidelberg", "Ivanhoe", "Doncaster", "Templestowe", "Box Hill", "Balwyn", "Kew",
@@ -788,7 +788,7 @@ def stt_keyterms(business: dict | None, provider: str = "scribe") -> list[str]:
         return []
     import example_bank
     deepgram = provider == "deepgram"
-    # this business's own words first (2026-11-26: "those keywords should be based on the user's use case itself"):
+    # this business's own words first, since keyterms help most when they match what its callers say:
     # names, their services and price-list items as they wrote them, then their trade's words, then the suburbs they cover
     raw = [business.get("name", ""), (business.get("owner", "") or "").split(" ")[0], business.get("receptionist_name") or "Jessa",
            business.get("trade", "")]

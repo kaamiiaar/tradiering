@@ -103,11 +103,11 @@ def callback_line(job: dict | None, caller_number: str = "") -> str:
 
 
 # ---- a goodbye with no end_call (JOB_SAVE=after) ---------------------------------------------------------------
-# Without save_job's "...and call end_call in that same reply" nudge, text calls (2026-11-26) had 5 in 30 calls end on
+# Without save_job's "...and call end_call in that same reply" nudge, text calls had 5 in 30 calls end on
 # "Thanks Declan, bye." with no end_call. A reply that ends on a goodbye (not a question) hangs up after BYE_WAIT_S, unless
 # the caller speaks first (agent.py on_agent_state / on_user_state).
 GOODBYE = re.compile(r"\b(?:bye(?: now| for now)?|goodbye|have a (?:good|lovely|nice|great) (?:night|day|one|weekend|evening|arvo)|take care|talk soon|"
-                     r"thanks? (?:you )?for (?:calling|the call|your call))\W*$", re.I)   # "thanks for calling": form_prompt's own goodbye (2026-12-05)
+                     r"thanks? (?:you )?for (?:calling|the call|your call))\W*$", re.I)   # "thanks for calling": form_prompt's own goodbye
 BYE_WAIT_S = float(os.environ.get("BYE_WAIT_S", 2.5) or 2.5)
 
 
@@ -150,7 +150,7 @@ class CallTimers:
         self.started = started
         # need_words: the "caller spoke and nothing came back" stall needs words heard (heard()), not just the voice detector.
         # Noise, a breath or the line's echo of the greeting trips the detector with no transcript, so no reply ever comes;
-        # without this, 8 s later she said "Sorry, I didn't catch that" before the caller had said a word (2026-11-26).
+        # without this, 8 s later she said "Sorry, I didn't catch that" before the caller had said a word.
         self.need_words = need_words
         self.words = False                  # words heard from the caller since Jessa last started a reply
         self.max_s = MAX_CALL_S if max_s is None else max_s

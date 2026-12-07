@@ -20,7 +20,7 @@ CALLER_MODELS = ["gemini-3.5-flash", "gemini-3.8-flash"]
 import envfile; envfile.load()
 
 
-# The AI caller's voice (2026-11-25: "for testing we need to use a free or cheap test voice"): free edge-tts en-AU by
+# The AI caller's voice, kept free so testing stays cheap: edge-tts en-AU by
 # default; CALLER_TTS=eleven for ElevenLabs "Steve" (costs credits; only when testing how the caller sounds matters).
 CALLER_TTS = os.environ.get("CALLER_TTS", "edge").strip().lower()
 CALLER_EDGE_VOICE = os.environ.get("CALLER_EDGE_VOICE", "en-AU-WilliamMultilingualNeural")

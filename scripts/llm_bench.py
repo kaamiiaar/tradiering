@@ -1,6 +1,6 @@
 """Time to first token and token cost per request for text models, on Jessa's real prompt and tools (no call, no
 voice): a few caller turns from a typical call, each sent N times, through providers.make_llm (the same path the
-worker uses). Real API calls on our keys; a run of the defaults costs well under a cent.
+worker uses). Real API calls on your keys; a run of the defaults costs well under a cent.
 
   .venv/bin/python scripts/llm_bench.py gemini livekit            # providers (their default models), 3 rounds
   .venv/bin/python scripts/llm_bench.py openrouter --rounds 5

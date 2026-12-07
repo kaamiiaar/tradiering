@@ -61,7 +61,7 @@ def digits(n: str) -> str:
 def sip_host() -> str:
     """The project's SIP URI host. LiveKit Cloud's is <sip subdomain>.sip.livekit.cloud, where the subdomain is the PROJECT ID without
     its "p_" (LiveKit Cloud, Settings, Project, "SIP URI"), NOT the subdomain of LIVEKIT_URL: an INVITE to the URL's subdomain gets
-    "404 No trunk found" (tested 2026-11-24). Set LIVEKIT_SIP_HOST (.env) to the dashboard's host; without it this guesses."""
+    "404 No trunk found". Set LIVEKIT_SIP_HOST (.env) to the dashboard's host; without it this guesses."""
     if os.environ.get("LIVEKIT_SIP_HOST"):
         return os.environ["LIVEKIT_SIP_HOST"]
     m = re.match(r"wss?://([^.]+)\.livekit\.cloud", os.environ["LIVEKIT_URL"])

@@ -6,7 +6,7 @@ time with a short pause between groups, ElevenLabs SSML style:
     oh, four, one, two <break time="0.35s"/> three, four, five <break time="0.35s"/> six, seven, eight
 It only changes what goes to the TTS; the transcript and call record keep the model's original text.
 Needs `enable_ssml_parsing=True` on elevenlabs.TTS. Eleven v3/v4 (text-to-dialogue) take no SSML, so for them the groups are
-split by "..." instead (phone_numbers_plain; Jessa on eleven_v4_turbo, 2026-11-24). Runs of fewer than MIN_DIGITS digits are left alone
+split by "..." instead (phone_numbers_plain, e.g. on eleven_v4_turbo). Runs of fewer than MIN_DIGITS digits are left alone
 ("one sec", "two o'clock").
 """
 import re

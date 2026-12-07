@@ -8,7 +8,7 @@ MODE=cascade (default): LiveKit's own reference setup (examples/hotel_receptioni
   preemptive generation and phone noise cancellation. STT/LLM and non-ElevenLabs voices run through
   LiveKit Inference (one LiveKit key, billed by LiveKit) by default; providers.py moves them to direct calls on our own
   keys by env (LLM_PROVIDER=openrouter: DeepSeek V4.1 Flash, Gemini fallback; STT_PROVIDER=deepgram|elevenlabs).
-  Default voice: ElevenLabs "Vivian" (our key).
+  Default voice: ElevenLabs "Vivian" (set RECEPTIONIST_VOICE for another).
   TTS=cartesia|inworld|fish|rime swaps the voice for a listening test; EXPRESSIVE=1 turns on expressive mode.
 MODE=openai: OpenAI gpt-realtime hears and thinks in text, ElevenLabs "Vivian" speaks.
 MODE=realtime: Gemini Live hears and speaks in one model.
@@ -36,7 +36,7 @@ import envfile; envfile.load()
 os.environ.setdefault("GOOGLE_API_KEY", os.environ.get("GEMINI_API_KEY", ""))
 os.environ.setdefault("ELEVEN_API_KEY", os.environ.get("ELEVENLABS_API_KEY", ""))
 
-# JESSA_BRAIN=legacy (default: the live version of 2026-11-24) | new (direct models with fallback, the example bank, the
+# JESSA_BRAIN=legacy (default: LiveKit Inference only, the smallest setup) | new (direct models with fallback, the example bank, the
 # tradie's own rules): fills in defaults for the settings below, each of which still overrides it (providers.py).
 BRAIN, BRAIN_FILLED = providers.brain(), providers.apply_brain()
 MODE = os.environ.get("MODE", "cascade")
@@ -53,9 +53,9 @@ LLM_ROUTER = os.environ.get("LLM_ROUTER", "off").strip().lower() in ("on", "1", 
 LLM_MODEL_SMART = providers.smart_spec()
 PIPELINE = MODE not in ("phonic", "openai", "realtime")   # the cascade (STT -> LLM -> TTS); only it has an llm_node
 TTS_CHOICE = os.environ.get("TTS", "eleven")
-VOICE_ID = os.environ.get("RECEPTIONIST_VOICE", "luVEyhT3CocLZaLBps8v")  # ElevenLabs "Vivian" (Australian; picked 2026-10-26)
+VOICE_ID = os.environ.get("RECEPTIONIST_VOICE", "luVEyhT3CocLZaLBps8v")  # ElevenLabs "Vivian" (an Australian voice)
 ELEVEN_MODEL = os.environ.get("ELEVEN_MODEL", "eleven_flash_v2_5")
-# Eleven v3/v4 (ELEVEN_MODEL=eleven_v4_turbo on the phone line, 2026-11-24) go over text-to-dialogue (the plugin does it).
+# Eleven v3/v4 (e.g. ELEVEN_MODEL=eleven_v4_turbo) go over text-to-dialogue (the plugin does it).
 # At call start a short test render picks the model for the whole call; if it fails, the call uses ELEVEN_FALLBACK_MODEL.
 ELEVEN_FALLBACK_MODEL = os.environ.get("ELEVEN_FALLBACK_MODEL", "eleven_flash_v2_5")
 TTS_PROBE_S = float(os.environ.get("TTS_PROBE_S", 2.5))
@@ -327,8 +327,8 @@ class Receptionist(Agent):
         return None                                      # no tool output: no reply
 
     async def _transfer_failed(self, why: str) -> None:
-        """The owner couldn't be put through: one closing line, then the call ends (2026-11-26: don't reopen the
-        conversation). The job is marked urgent (save_job and callrecord) and reaches the owner by the after-call text."""
+        """The owner couldn't be put through: one closing line, then the call ends (reopening the
+        conversation only leads to a second goodbye). The job is marked urgent (save_job and callrecord) and reaches the owner by the after-call text."""
         o, t = self.business["owner"], self.state.transfer
         t["urgent"] = True
         if self.state.job and self.state.job.get("urgency") == "routine":
@@ -359,8 +359,8 @@ class Receptionist(Agent):
                         if getattr(it, "type", "") == "message" and it.role == "assistant").strip()
         spoke = bool(said)
         if said.endswith("?"):
-            # this reply asked the caller something (a number read back, "when's good?"): they get to answer. Text calls,
-            # 2026-11-26: with no save_job round, 1 in 2 night calls read the number back and hung up in the same reply.
+            # this reply asked the caller something (a number read back, "when's good?"): they get to answer. In text
+            # calls without a save_job round, about half of night calls read the number back and hung up in the same reply.
             log.info("end_call: the reply was a question, not hanging up")
             return None                # no tool output, so no extra reply: the caller answers the question
         if not spoke and not self.state.hangup_pending:
@@ -377,7 +377,7 @@ class Receptionist(Agent):
 def now_line(business: dict, now: datetime.datetime | None = None, note: bool = False) -> str:
     """The day, time and open or after-hours line: get_current_time's answer, and (JESSA_NOW_LINE, note=True) the note at the
     end of every reply's request instead of the tool. The note states the opening time as a fact and no callback promise of its
-    own (a real call, 2026-11-26 2:54 am: the note's "will call first thing this morning" beat the caller's "anytime today"),
+    own (on a real after-hours call the note's "will call first thing this morning" beat the caller's "anytime today"),
     so the promise follows the caller's words, as the examples show. The tool's wording (legacy brain) is unchanged."""
     n = businesses.now_local(business, now)
     when = n.strftime("%A %-d %B, %-I:%M %p").replace("AM", "am").replace("PM", "pm")
@@ -521,7 +521,7 @@ def make_tts(model: str | None = None):
         return testvoice.EdgeTTS()
     if TTS_CHOICE == "eleven":
         model = model or ELEVEN_MODEL
-        # ELEVEN_STABILITY: higher is calmer, less dramatic (2026-11-27: "lovely" and "I'm sorry" too expressive);
+        # ELEVEN_STABILITY: higher is calmer, less dramatic (at the voice's default, words like "lovely" sound over-acted);
         # unset: the voice's own setting on ElevenLabs (0.5)
         st = os.environ.get("ELEVEN_STABILITY", "").strip()
         vs = elevenlabs.VoiceSettings(stability=float(st), similarity_boost=0.75) if st else NOT_GIVEN
@@ -539,7 +539,7 @@ def make_llm(model: str | None = None):
     """model None: the session's text model from env (providers.make_llm: LLM_PROVIDER, LLM_MODEL, LLM_FALLBACK).
     Else one model, no fallback chain: a LiveKit Inference id, "google-direct:<gemini>" or "provider:model".
     Takes the one prewarm() built when there is one: building a model client makes its SSL context (loading the CA
-    certificates), which blocked the call's event loop for 170-370 ms at call start on prod (2026-11-25 logs)."""
+    certificates), which blocked the call's event loop for 170-370 ms at call start in production logs."""
     pre = _PREWARMED_LLM.pop(model or "", None)
     return pre if pre is not None else providers.make_llm(model)
 
@@ -572,7 +572,7 @@ async def pick_tts_model() -> str:
 
 def make_turn_detection():
     """TURN_DETECTION: v1 (default) is LiveKit's cloud turn detector; on livekit-agents 1.8.12+ it gets the agent's last
-    line and the turn length, which is Turn Detector v1.1 (2026-11-20). The SDK's own default on a self-hosted worker
+    line and the turn length, which is Turn Detector v1.1. The SDK's own default on a self-hosted worker
     is the local v1-mini, so the version stays explicit. stt: the speech-to-text's own end of turn (Deepgram Flux,
     STT_MODEL=deepgram/flux-general-en). v1-mini: the local model."""
     mode = os.environ.get("TURN_DETECTION", "v1").strip().lower()
@@ -604,10 +604,10 @@ def slow_answer_max() -> float:
 
 def endpointing() -> dict:
     """How long LiveKit waits after the caller stops before Jessa answers. Unset: LiveKit's streaming defaults (0.3 s when
-    the turn detector is sure they're done, up to 2.5 s when it isn't; 5 of 11 turns of the 2026-11-26 2:53 am call
-    waited the full 2.5 s). ENDPOINTING_MODE=dynamic learns this caller's own pauses; ENDPOINTING_MIN_S / _MAX_S set the bounds."""
+    the turn detector is sure they're done, up to 2.5 s when it isn't; on one logged real call, 5 of 11
+    turns waited the full 2.5 s). ENDPOINTING_MODE=dynamic learns this caller's own pauses; ENDPOINTING_MIN_S / _MAX_S set the bounds."""
     ep: dict = {}
-    # default (2026-11-26): dynamic (learns the caller's own pauses), capped at 2.5 s. A 1.5 s cap cut the caller off mid-
+    # default: dynamic (learns the caller's own pauses), capped at 2.5 s. A 1.5 s cap cut the caller off mid-
     # sentence on a live call ("It is a..." then "Sorry, missed that"). ENDPOINTING_MODE=fixed goes back to LiveKit's fixed wait.
     mode = os.environ.get("ENDPOINTING_MODE", "dynamic").strip().lower()
     if mode in ("fixed", "dynamic"):
@@ -669,7 +669,7 @@ def prewarm(proc: agents.JobProcess) -> None:
 
 def log_eot_scores() -> None:
     """Log LiveKit's per-turn end-of-turn score (its debug "eot prediction" line, with probability, unlikely_threshold and
-    endpointing_delay) at INFO, nothing else from debug (2026-11-26: most turns waited the full max delay; why?)."""
+    endpointing_delay) at INFO, nothing else from debug, to see why a turn waited the full max delay."""
     lk = logging.getLogger("livekit.agents")
     if getattr(lk, "_eot_filter", False):
         return

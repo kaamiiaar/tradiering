@@ -1,6 +1,6 @@
 """Victorian suburbs (data/vic_suburbs.tsv, from Matthew Proctor's public postcode list; scripts/build_vic_suburbs.py).
 
-Two uses (2026-11-26, after Deepgram heard "Carlton" as "Carson" on a live call):
+Two uses (speech-to-text mishears suburbs, e.g. "Carlton" as "Carson"):
 - fix(): after the call, the job's suburb is checked against the list. A near-miss ("Carson") becomes the real suburb
   ("Carlton") only when there's one clear match and the transcript shows the word was said as a place; the caller's
   name is never "fixed". The original goes in the job's notes, so nothing is lost.

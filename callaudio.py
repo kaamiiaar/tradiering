@@ -1,5 +1,5 @@
-"""Call recordings (2026-11-26: why isn't the recording in the app yet?). Both sides of a real phone call, mixed into one
-mono file next to the call record, calls/<day>/<room>.mp3, so the app's Calls page plays it (appdata._rec_url finds it).
+"""Call recordings. Both sides of a real phone call, mixed into one
+mono file next to the call record, calls/<day>/<room>.mp3, so a dashboard can play it beside the transcript.
 
     During the call   nothing but appending: the caller's frames as they arrive and Jessa's audio as it actually played (her
                       replies and the pre-recorded lines alike; an interrupted reply only up to where she was cut off). Both taps are
@@ -151,8 +151,8 @@ DUCK = float(os.environ.get("CALL_REC_DUCK", "0.12"))   # caller-side gain while
 
 
 def duck_echo(caller, jessa, rate: int):
-    """The caller's side, turned down while Jessa is talking and the caller isn't talking over her (2026-11-27:
-    the greeting echoed in recordings). The caller's phone sends a little of Jessa's voice back up the line, most at the
+    """The caller's side, turned down while Jessa is talking and the caller isn't talking over her (otherwise
+    the greeting echoes in recordings). The caller's phone sends a little of Jessa's voice back up the line, most at the
     start of a call before its echo cancelling settles; the live call never plays it to anyone, but the mix put that
     late copy on top of her clean voice. A real interruption is louder than the leak, so it stays at full level."""
     import numpy as np

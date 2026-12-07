@@ -1,4 +1,4 @@
-"""Turn detector probe (2026-11-26): why does LiveKit's cloud turn detector (v1) score live phone turns about half as high
+"""Turn detector probe: why does LiveKit's cloud turn detector (v1) score live phone turns about half as high
 as an offline replay of the same audio? This talks to the detector directly (no STT, no VAD, no session), one turn at a
 time, so one input can be changed at a time.
 

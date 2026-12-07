@@ -1,4 +1,4 @@
-"""The job, from the transcript, after the call (JOB_SAVE=after, the default with JESSA_BRAIN=new; 2026-11-26).
+"""The job, from the transcript, after the call (JOB_SAVE=after, the default with JESSA_BRAIN=new).
 
 During the call Jessa has no save_job tool: she takes the details, reads the number back, sums up and says goodbye, with no
 tool round to wait on. When the call ends, callrecord.write_record() calls extract() first, before the summary, the memory and

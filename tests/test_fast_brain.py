@@ -1,4 +1,4 @@
-"""The fast brain (2026-11-26): DeepSeek pinned to the fast hosts with thinking off and stop sequences, one example pick per
+"""The fast brain: DeepSeek pinned to the fast hosts with thinking off and stop sequences, one example pick per
 call kept in the cached prefix, the time in each reply's tail note instead of get_current_time, and the call-start warm-up."""
 import asyncio, copy, datetime, json, os, unittest
 from unittest import mock
@@ -61,7 +61,7 @@ class FastHost(unittest.TestCase):
         body = providers.openrouter_body()
         self.assertEqual(body["provider"]["order"], ["parasail", "together", "nebius"])
         self.assertIs(body["provider"]["allow_fallbacks"], False)
-        self.assertIs(body["provider"]["zdr"], True)                 # prod's privacy settings kept
+        self.assertIs(body["provider"]["zdr"], True)                 # the default privacy settings kept
         self.assertEqual(body["provider"]["data_collection"], "deny")
         self.assertIn("deepseek", body["provider"]["ignore"])
         self.assertEqual(body["reasoning"], {"enabled": False})
@@ -150,7 +150,7 @@ class OnePickPerCall(unittest.TestCase):
         self.addCleanup(env(JESSA_BRAIN="new", EXAMPLES="bank", TEACH_RULES="off").stop)
 
     def test_whole_bank_by_default(self):
-        """2026-11-26: "ok give the whole bank then": the whole library in the prompt, only the time note per turn."""
+        """The whole library in the prompt, only the time note per turn."""
         with mock.patch.dict(os.environ, {}, clear=False):
             os.environ.pop("EXAMPLES_PICK_AT", None)
             self.assertEqual(eb.pick_at(), "whole")

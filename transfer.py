@@ -1,6 +1,5 @@
 """Warm transfer: Jessa puts the caller through to the owner's own mobile. OFF unless TRANSFER_MODE=warm.
 
-Built 2026-11-26 ("let's build the call forwarding too just in case for later ... we won't use it in our MVP").
 With TRANSFER_MODE unset or "off", transfer_to_owner behaves exactly as before (take the details, the owner calls back).
 
 How it works (LiveKit's warm-transfer pattern, livekit.agents.beta.workflows.WarmTransferTask in 1.8.13, minus the LLM):
@@ -75,7 +74,7 @@ MUSIC_FILE = os.path.join(_LINES, "hold_music.wav")     # music, for a longer ho
 
 
 def hold_sound() -> str:
-    """TRANSFER_HOLD_SOUND: ring (default, 2026-11-26: a normal Australian phone ring for a short transfer) or music."""
+    """TRANSFER_HOLD_SOUND: ring (default: a normal Australian phone ring suits a short transfer) or music."""
     return "music" if os.environ.get("TRANSFER_HOLD_SOUND", "ring").strip().lower() == "music" else "ring"
 
 

@@ -115,8 +115,8 @@ def _mobile(n: str) -> str:
     return d if len(d) == 10 and d.startswith("04") else ""
 
 
-# Missed-call text-back is OFF for every business (2026-11-25: "it's stupid to get the text from shared! it should be coming
-# from the trade itself! and if we cant do it better to remove that part"). Callers must never get a text from our shared number.
+# Missed-call text-back is OFF for every business: a text from a shared number confuses callers, it should come from the
+# tradie's own number. Callers must never get a text from a shared number.
 # The code stays for when each tradie has their own number: then set MISSED_CALL_TEXTBACK=on AND textback_enabled True per business.
 TEXTBACK_ON = os.environ.get("MISSED_CALL_TEXTBACK", "off").strip().lower() in ("1", "on", "true", "yes")
 

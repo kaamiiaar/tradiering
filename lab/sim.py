@@ -1,6 +1,6 @@
 """Jessa Lab: made-up tradie businesses and callers, each call simulated in text against Jessa's real brain, saved for a person to
-read and mark up in the lab page (lab/server.py). 2026-11-27: "an app that creates scenarios of different tradies,
-simulates their conversations (just text), shows it, and I add my feedback to each".
+read and mark up in the lab page (lab/server.py). Human feedback on many varied
+simulated calls is how the example bank grows.
 
     .venv/bin/python lab/sim.py --n 8                      # 8 new calls, mixed trades and twists
     .venv/bin/python lab/sim.py --n 4 --trade roofer --twist "asks for the price"

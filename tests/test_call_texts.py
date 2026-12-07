@@ -82,7 +82,7 @@ class CallTexts(unittest.TestCase):
         self.assertEqual(notify.summary_text(BIZ, hung), "Missed call from 0491 570 158\nCall back: 0491 570 158\n\n\u2013 DT Carpentry")
 
     def test_textback_is_off_for_everyone(self):
-        """2026-11-25: no text from the shared number. Off unless MISSED_CALL_TEXTBACK=on AND textback_enabled is True."""
+        """No text from a shared number. Off unless MISSED_CALL_TEXTBACK=on AND textback_enabled is True."""
         hung_up = {"ended_by": "caller", "caller_number": "+61491571270", "transcript": [{"role": "caller", "text": "hello?"}]}
         with mock.patch.object(notify, "TEXTBACK_ON", False):
             self.assertFalse(notify.should_text_back(BIZ, hung_up))

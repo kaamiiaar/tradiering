@@ -54,7 +54,7 @@ def cons(s: str) -> str:
 
 
 # sounds phone audio mixes up (and any two vowels): a cheap swap (0.35); anything else costs 1
-_NEAR = [set("aeiou"), set("pb"), set("td0"), set("fv0"), set("kgj"), set("sc"), set("cj"), set("mn"), set("lr"), set("wv"), set("tf"), set("dv")]   # d~v: "Heidelberg" heard "Highville" (2026-11-26)
+_NEAR = [set("aeiou"), set("pb"), set("td0"), set("fv0"), set("kgj"), set("sc"), set("cj"), set("mn"), set("lr"), set("wv"), set("tf"), set("dv")]   # d~v: "Heidelberg" heard as "Highville"
 
 
 _CHEAP = {(x, y) for g in _NEAR for x in g for y in g if x != y}

@@ -1,5 +1,5 @@
-"""The starter example calls for each trade (2026-11-26: "the examples should be dynamic based on the type of customer
-onboarded obviously"; "the initial 3 examples shown in the settings for them! but can also be changed").
+"""The starter example calls for each trade: a new business gets examples for its own trade from the first call,
+which it can then edit or replace.
 
 One JSON file per trade in starter_examples/ (example_bank.TRADES keys, plus generic.json for an unknown trade). Add a trade
 by adding its file. Each file:

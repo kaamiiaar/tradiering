@@ -182,7 +182,7 @@ class Prompt(unittest.TestCase):
         self.assertIn('# Opening line\n"Hi Sarah, thanks for calling Ridgeline Plumbing, this is Jessa, how can I help?"', full)
 
     def test_greeting_is_the_usual_one_with_the_name(self):
-        """2026-11-26: "it should just know their name that's it and pick up and see what they want"."""
+        """A returning caller is greeted by name, then asked what they need."""
         note = memory.merge(None, job=job(address="12 Gilbert Rd"), when=D)
         g = memory.greeting(note, BIZ)
         self.assertEqual(g, "Hi Sarah, thanks for calling Ridgeline Plumbing, this is Jessa, how can I help?")

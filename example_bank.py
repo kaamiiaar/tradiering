@@ -2,9 +2,9 @@
 
 Layers (example_bank/ and businesses/), the later one wins when they disagree:
 1. shared.md: calls every trade gets (wrong numbers, sales calls, complaints, after hours, price with no price set...).
-2. <trade>.md: TradieRing's official calls for one trade (plumber, electrician, carpenter, ... the app's 10 trades).
+2. <trade>.md: TradieRing's official calls for one trade (plumber, electrician, carpenter, ... the 10 supported trades).
 3. businesses/<slug>.prefs.md: one tradie's own rules ("always quote the $120 call-out", "never book Fridays"), word for word
-   from Teach Jessa, and optionally their own example calls. The rules always go in the prompt as PRIORITY RULES (prefs_block,
+   as the tradie wrote them, and optionally their own example calls. The rules always go in the prompt as PRIORITY RULES (prefs_block,
    TEACH_RULES) above the examples, win over every example and are never searched; their calls join the pick
    and rank ahead of trade and shared calls when they match about as well.
 
@@ -24,14 +24,14 @@ A business only ever picks from shared + its own trade + its own calls: a carpen
 
 Settings: EXAMPLES=bank turns it on (default "md": the old examples.md, unchanged); EXAMPLES_PICK (8) calls per pick;
 EXAMPLES_PER_TURN (on) adds a pick from the caller's words (agent.py llm_node), EXAMPLES_SEMANTIC (off).
-EXAMPLES_PICK_AT: "whole" (default since 2026-11-26, "ok give the whole bank then"): every call of the business's library
+EXAMPLES_PICK_AT: "whole" (default): every call of the business's library
 (its own, its trade's and the shared calls, about 20,000 tokens) in the system prompt once, cached; no picks; only the time and
 rules note changes per turn. Text calls 21 each: 159/161 details and 63/63 rules, against 147/161 and 60/63 for "windows".
 "windows" (default before that; "our approach was finding best examples and sending"): a fresh pick for
 every reply, but small: the EXAMPLES_WINDOWS (4) best-matching caller lines, each with 2 lines before and 4 after from its call, in
 the note at the end of the request (after the cached prefix: about 600 uncached tokens instead of 2,000). "first": one pick per call, from the caller's first real line, kept in the same place
 for the rest of the call, so it sits in the cached prompt prefix (CallPick); "turn": a fresh pick after the latest line on
-every reply (until 2026-11-26: about 2,000 uncached tokens a turn, most of the bill on a fast host).
+every reply (about 2,000 uncached tokens a turn, most of the bill on a fast host, hence no longer the default).
 JESSA_NOW_LINE (on): the day, time and open or after-hours line go in a short note at the end of each reply's request
 (now_tail), so there's no get_current_time round trip; the tool and its example lines are left out.
 JOB_SAVE=after (default with JESSA_BRAIN=new): no save_job tool either, so its lines and results are left out of every
@@ -64,8 +64,8 @@ def enabled() -> bool:
 
 def rules_on() -> bool:
     """TEACH_RULES=on: the tradie's own rules (prefs_block, the PRIORITY RULES) go in the prompt. Default on with JESSA_BRAIN=new
-    (2026-11-25: the tradie's words as rules, as is, above the examples, winning even when they clash), off with legacy
-    (the live version of 2026-11-24 never had them), whatever EXAMPLES is."""
+    (the tradie's words as rules, as is, above the examples, winning even when they clash), off with legacy
+    (which predates them), whatever EXAMPLES is."""
     default = "on" if os.environ.get("JESSA_BRAIN", "legacy").strip().lower() == "new" else "off"
     return _on("TEACH_RULES", default)
 
@@ -94,7 +94,7 @@ def now_line_on() -> bool:
 
 PICK = int(os.environ.get("EXAMPLES_PICK", "8"))
 
-# The 10 trades the onboarding app offers -> their library file. Same regexes as the app's trade guess,
+# The 10 trades the onboarding app offers -> their library file. Same regexes as the onboarding trade guess,
 # tried on the business's trade, then its services, then its name.
 TRADES = ["plumber", "electrician", "carpenter", "builder", "painter", "tiler", "flooring", "landscaper", "roofer", "handyman"]
 GUESS: list[tuple[re.Pattern, str]] = [
@@ -592,7 +592,7 @@ ANYTHING_ELSE = "Anything else I can help you with?"
 
 def _summary(t: str, name: str) -> str:
     """'Leak in Preston, Dave will call after 3.' -> 'Thanks Sam, leak in Preston, Dave will call after 3. Anything else I
-    can help you with?' (2026-11-26: the summary starts with thanks and their name, then asks if there's anything else)."""
+    can help you with?' (the summary starts with thanks and their name, then asks if there's anything else)."""
     t = t.strip()
     if name and not t.lower().startswith("thanks"):
         first = t.split(" ", 1)[0]
@@ -614,8 +614,7 @@ SUMMARY = re.compile(r"\{owner\} (?:will|'ll|can) (?:call|ring|give you a call|b
 
 def no_save_tool(lines: list[tuple[str, str]]) -> list[tuple[str, str]]:
     """The call's lines without save_job and its result (JOB_SAVE=after: the job is read from the transcript after the call),
-    and the ending was asked for (2026-11-26: "the end it should ask anything else I can help you with", "the summary
-    statement should start with thanks {name}"): "Thanks Sam, <summary>. Anything else I can help you with?", the caller
+    with the house ending: "Thanks Sam, <summary>. Anything else I can help you with?", the caller
     says no, then "No worries Sam, bye." Before, the dropped save glued summary and bye into one breath, with no chance
     for the caller to answer. A window that starts on a save result loses it too."""
     out: list[tuple[str, str]] = []
@@ -674,7 +673,7 @@ def render(convs: list[Conversation], v: dict) -> str:
     return "\n\n".join("\n".join(fill(_PREFIX[k] + t, v) for k, t in fix(drop(list(c.lines)))) for c in convs)
 
 
-# The heading the tradie's rules go under (2026-11-25, his pick; "we will later test multiple variations", so swap it here).
+# The heading the tradie's rules go under. Wording variants can be tested by swapping it here.
 # {owner} is the business's owner name, or "the owner".
 PRIORITY_HEADING = "PRIORITY RULES FROM {owner}. Always follow these, even when an example or anything else here clashes with them."
 
@@ -728,7 +727,7 @@ def rules_place() -> str:
 
 def rules_per_turn() -> bool:
     """RULES_PER_TURN (on by default): the per-turn pick repeats the PRIORITY RULES themselves, not only that they win, so they
-    sit next to the examples the model reads last. Text calls, 2026-11-25, burst_pipe x10: "Always ask if they have photos"
+    sit next to the examples the model reads last. Text calls, burst_pipe x10: "Always ask if they have photos"
     followed 8/10 with the rules only at call start, 7/10 with them moved right above the examples, 10/10 repeated per turn."""
     return _on("RULES_PER_TURN", "on")
 
@@ -779,7 +778,7 @@ def with_turn_examples(chat_ctx, b: dict, caller_id: str = ""):
         return chat_ctx
 
 
-# ---------------------------------------------------------------- one pick per call, and the per-reply tail (2026-11-26)
+# ---------------------------------------------------------------- one pick per call, and the per-reply tail
 
 CALL_HEADER = ("More example calls like this one (Q: caller, A: you, → a tool call you make in that same reply, ← its result; "
                "names, suburbs and numbers are examples, so use the real ones from this call).{rules}")

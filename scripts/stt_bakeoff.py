@@ -1,4 +1,4 @@
-"""STT and turn-taking bake-off on real and simulated caller audio (2026-11-26).
+"""STT and turn-taking bake-off on real and simulated caller audio.
 
   .venv/bin/python scripts/stt_bakeoff.py stt <manifest.json> <out.json> [config ...]
   .venv/bin/python scripts/stt_bakeoff.py eot <eot_manifest.json> <out.json>     (run under each SDK version's venv)
@@ -8,7 +8,7 @@ Each clip is streamed in real time (20 ms frames) from this server to the provid
 the way a phone call reaches the agent. "Latency" is the time from the clip's last speech sample to the final
 transcript that holds its last word. Audio is 16 kHz mono int16 wav.
 
-Configs: nova3 (LiveKit Inference deepgram/nova-3 en-AU, as prod), nova3_kt (the same with keyterms),
+Configs: nova3 (LiveKit Inference deepgram/nova-3 en-AU, the default), nova3_kt (the same with keyterms),
 flux (deepgram/flux-general-en with keyterms; its final is its end of turn), scribe_v3 / scribe_v2 (ElevenLabs
 realtime, manual commit 0.3 s after speech; needs a key with the speech_to_text permission),
 soniox (Soniox stt-rt-v6 through livekit-plugins-soniox, the business's keyterms as its `context` terms plus a few
@@ -162,7 +162,7 @@ async def cmd_stt(manifest: str, out: str, configs: list[str]) -> None:
     clips = json.load(open(manifest))
     base = os.path.dirname(manifest)
     results = json.load(open(out)) if os.path.exists(out) else {}
-    sem = asyncio.Semaphore(int(os.environ.get("BAKEOFF_PARALLEL", "4")))   # LiveKit Inference: 5 STT streams shared with prod (a live call uses 1)
+    sem = asyncio.Semaphore(int(os.environ.get("BAKEOFF_PARALLEL", "4")))   # LiveKit Inference: 5 STT streams per project, shared with live calls (each uses 1)
 
     async def one(c, cfg):
         k = f"{c['id']}|{cfg}"

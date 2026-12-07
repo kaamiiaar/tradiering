@@ -1,8 +1,8 @@
-"""Turn detector pre-roll gate (2026-11-26, EOT_GATE=1; off by default).
+"""Turn detector pre-roll gate (EOT_GATE=1; off by default).
 
 Why: LiveKit's cloud turn detector (inference.TurnDetector v1) is sent ALL the caller's audio since its last flush, and the
 flush only happens when a turn is committed. On a phone call that stretch also holds everything while Jessa thinks and
-talks and the caller waits, 4 to 13 s (median about 7 s on the 2026-11-26 calls), and the detector scores the turn's end
+talks and the caller waits, 4 to 13 s (median about 7 s on logged calls), and the detector scores the turn's end
 much lower when a long quiet stretch sits in front of it: the same clips scored 0.93 median with nothing in front, 0.70 with
 5 s of silence, lower with more. turn_samples (the turn length the client sends)
 doesn't help: the model reads the audio itself. Low scores push most live turns to the 2.5 s max wait.

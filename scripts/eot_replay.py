@@ -1,4 +1,4 @@
-"""End-of-turn replay on real call recordings (2026-11-26): would Deepgram Flux's own end of turn answer callers faster
+"""End-of-turn replay on real call recordings: would Deepgram Flux's own end of turn answer callers faster
 than nova-3 + LiveKit's turn detector, without cutting them off mid-sentence?
 
   .venv/bin/python scripts/eot_replay.py cut <call.json> <call.wav> <segs.txt> <out_dir>      caller turns -> wavs + turns.json
@@ -17,14 +17,14 @@ agent.make_session builds it) fed the caller turns in order through a fake mic i
 silence; before each turn Jessa "says" her line from the call (silent audio through a fake speaker, so it is in the
 chat context for the turn detector and LiveKit's dynamic endpointing sees agent speech between turns, as on a call). No LLM, no TTS: the moment
 a turn is committed (Agent.on_user_turn_completed) is recorded and the reply stopped. Setups:
-  current           nova-3 en-AU + keyterms, inference.TurnDetector v1, endpointing dynamic max 2.5 s (prod, 2026-11-26)
-  fast              the same with max 1.2 s and unlikely_threshold 0.2 (tried live and rolled back, 2026-11-26)
+  current           nova-3 en-AU + keyterms, inference.TurnDetector v1, endpointing dynamic max 2.5 s (the live default)
+  fast              the same with max 1.2 s and unlikely_threshold 0.2 (tried live and rolled back)
   gate / gate_fast  current / max 1.2 s with EOT_GATE on (eot_gate.py: the detector gets a 0.5 s pre-roll, not the wait)
 EOT_MIC_RATE=24000 feeds the session 24 kHz 50 ms frames, as RoomIO does on a call (default 16 kHz 20 ms).
   flux / flux<NN>   deepgram/flux-general-en + keyterms, turn_detection "stt", eot_threshold 0.NN (Deepgram default 0.7),
                     same endpointing (in stt mode LiveKit waits min_delay after Flux's end of turn)
   flux<NN>_t<MS>    the same with eot_timeout_ms MS; _m<MS> sets endpointing min_delay (LiveKit's default 0.5 s)
-EOT_PARALLEL (default 2) sessions at once: LiveKit Inference allows 5 STT streams, shared with prod. The turn detector's
+EOT_PARALLEL (default 2) sessions at once: LiveKit Inference allows 5 STT streams per project, shared with any live calls. The turn detector's
 scores ("eot" in out.json) are only recorded with EOT_PARALLEL=1 (LiveKit logs them on one shared logger).
 
 report: per setup, the reply delay on finished turns (true end of speech to commit), and every commit inside a pause.
@@ -152,7 +152,7 @@ def make_setup(name: str):
         return stt, {"turn_detection": eot_gate.GatedTurnDetector(version="v1"), "endpointing": ep}
     if name in ("current", "fast"):
         stt = inference.STT("deepgram/nova-3", language="en-AU", extra_kwargs={"keyterm": terms})
-        if name == "fast":    # the rolled-back 2026-11-26 morning try: max 1.2 s, cut-off 0.2 (it cut the caller off twice)
+        if name == "fast":    # the rolled-back try: max 1.2 s, cut-off 0.2 (it cut the caller off twice)
             return stt, {"turn_detection": inference.TurnDetector(version="v1", unlikely_threshold={
                 "en": 0.2, "en-AU": 0.2, "en-US": 0.2, "en-GB": 0.2}), "endpointing": {**ep, "max_delay": 1.2}}
         return stt, {"turn_detection": inference.TurnDetector(version="v1"), "endpointing": ep}

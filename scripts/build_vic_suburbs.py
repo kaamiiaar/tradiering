@@ -4,7 +4,7 @@ it's in Greater Melbourne (with the Mornington Peninsula and Geelong), for the a
 listening word list's nearby suburbs (providers.stt_keyterms).
 
 Source: Matthew Proctor's Australian postcodes list (ABS and Australia Post derived, https://www.matthewproctor.com/australian_postcodes),
-the same list app/scripts/build-suburbs.py uses:
+to rebuild it:
   curl -sSLo /tmp/aupc/pc.csv https://raw.githubusercontent.com/matthewproctor/australianpostcodes/master/australian_postcodes.csv
   .venv/bin/python scripts/build_vic_suburbs.py /tmp/aupc/pc.csv
 """

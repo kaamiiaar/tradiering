@@ -1,4 +1,4 @@
-"""Offline checks for the call-safety fixes (2026-11-16 audit): callback numbers, one goodbye then a clean hang-up,
+"""Offline checks for the call-safety rules: callback numbers, one goodbye then a clean hang-up,
 the fixed greeting, call length and silence limits, the neutral business for unknown numbers, and the fallback lines.
 No keys, no network:
    .venv/bin/python -m unittest tests.test_callguard -v
@@ -251,7 +251,7 @@ class Timers(unittest.TestCase):
         self.assertEqual(self.ticks(t, 12, 15), [])                    # once per turn
 
     def test_noise_at_the_start_is_not_a_stall(self):
-        """2026-11-26: noise or the line's echo of the greeting tripped the voice detector with no words, and 8 s later
+        """Noise or the line's echo of the greeting tripped the voice detector with no words, and 8 s later
         she said "Sorry, I didn't catch that" before the caller had spoken. With need_words, only heard words count."""
         def start(t):
             t.agent("speaking", 0.5); t.user("speaking", 2.0); t.user("listening", 2.6); t.agent("listening", 5.0)
@@ -321,7 +321,7 @@ class Greeting(unittest.TestCase):
         self.assertEqual(agent.opening_line(dict(BIZ, greeting="Ridgeline, Jo here, what's up?"), None), "Ridgeline, Jo here, what's up?")
 
     def test_old_default_with_other_names_is_the_default(self):
-        """a test call, 2026-11-25: the old card had saved its default filled in with the names of the day, and today's names
+        """On a test call the old card had saved its default filled in with the names of the day, and today's names
         differed, so callers heard 'Hi, Hartwell, this is TradieRing, how can I help?' word for word. Any filled-in old default is
         the new default with today's names; the tradie's own words are kept exactly."""
         import agent
