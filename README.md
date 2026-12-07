@@ -1,10 +1,10 @@
 # TradieRing
 
-[![tests](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml/badge.svg)](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+[![tests](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml/badge.svg)](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE) ![python](https://img.shields.io/badge/python-3.12-blue)
 
-TradieRing is an open-source AI phone receptionist for Australian tradies. When a plumber or electrician is on the tools and can't pick up, the call diverts to TradieRing and the receptionist (Jessa, by default) answers in an Australian voice. She takes the caller's name, suburb, problem and callback number, reads the number back, handles emergencies, price questions, sales calls and wrong numbers, and then hangs up. After the call she sends the tradie a short text summary. It runs on [LiveKit Agents](https://docs.livekit.io/agents/) as a streaming speech-to-text, LLM and text-to-speech pipeline, with a fallback chain for the text model, per-turn retrieval of example calls, and call-safety rules that are tested offline.
+An open-source AI phone receptionist for tradies: it answers the call, takes the job and texts the summary. Built on LiveKit Agents.
 
-## How a call flows
+**Listen:** [a sample call, 80 s (mp3)](docs/sample-call.mp3). The words are a real run of `tools/text_calls.py` on DeepSeek (transcript below), voiced afterwards with free edge-tts voices; the live agent speaks with ElevenLabs.
 
 ```mermaid
 flowchart LR
@@ -28,6 +28,69 @@ flowchart LR
     worker -->|call ends| post[jobextract.py<br/>callrecord.py<br/>memory.py]
     post --> sms[notify.py<br/>text to the tradie]
 ```
+
+## Why it's different
+
+- **The text model is a race, not a single call.** `providers.ChainLLM` gives each turn a first-token deadline, can hedge the same request to a second host after 0.8 s, falls back to the next model on an error or silence, and never lets two answers overlap.
+- **Behaviour is taught by retrieved example calls, not a rule list.** A BM25 pick over the example bank takes about 0.2 ms; a test asserts p99 under 5 ms.
+- **Call-safety rules are tested offline.** Only a full, valid callback number is saved, one goodbye then a clean hang-up, and a pre-recorded line instead of silence when a provider fails. 314 tests, no keys or network.
+- **Benchmarks from an AI caller, misses included.** On hard calls, two-model routing got the job details right on 30/30 calls against 24/30 without it ([benchmarks/](benchmarks/)).
+
+## Try it without a phone
+
+Text calls run the real prompt, tools, example bank and model chain, with no LiveKit, voice or phone account. One text-model key is enough:
+
+```bash
+git clone https://github.com/kaamiiaar/tradiering && cd tradiering
+uv venv .venv -p 3.12 && uv pip install -p .venv -r requirements.txt     # about 650 MB installed
+OPENROUTER_API_KEY=sk-or-... JESSA_BRAIN=new .venv/bin/python tools/text_calls.py --only burst_pipe --repeat 1
+```
+
+| Key | Needed? | What for |
+|---|---|---|
+| `OPENROUTER_API_KEY` | one of these two | DeepSeek V4.1 Flash, the default brain (about US$0.001 a call) |
+| `GEMINI_API_KEY` | one of these two | Gemini 3.5 Flash Lite as the brain on its own (free tier); also turns on the LLM judge for rule 1 |
+| LiveKit, ElevenLabs | no | only for real voice calls (see Setup) |
+
+An excerpt of the output from the run above (rule 1 is "n/a" because no Gemini key was set for its judge):
+
+```
+brain new, openrouter:deepseek/deepseek-v4.1-flash-1017, rules on, job save after, ['burst_pipe'] x 1
+burst_pipe         #1  r1 n/a (today False) r2 ok  r3 ok  details 11/11  7s
+
+Details and flow checks: 11/11 (saved once 1/1, name 1/1, suburb 1/1, number 1/1, read back 1/1, ended 1/1, address 1/1, urgency 1/1, transfer 1/1, says 1/1, one summary 1/1)
+```
+
+The run's `results.md` also records timings (first token: median 0.61 s, p90 1.06 s) and the full transcript:
+
+<details>
+<summary>The transcript</summary>
+
+```
+Jessa:  Hi, thanks for calling Ridgeline Plumbing, this is Jessa, how can I help?
+Caller: Water's going everywhere, a pipe's burst under the kitchen sink!
+Jessa:  Turn the water off at the meter first, it's usually out the front near the footpath with a tap on the pipe.
+Caller: Okay, I've turned it off at the meter. Can someone come out this afternoon, like three o'clock?
+Jessa:  Good, keep clear of any power points near the water. What's your name and street address?
+Caller: Jordan. I'm in Reservoir, eighty-eight Edwardes Street.
+Jessa:  What's the best number to call you back on?
+Caller: Oh four nine one, five seven oh, one one five.
+Jessa:  Let me read that back, oh four nine one, five seven oh, one one five?
+Caller: Yep, that's right.
+Jessa:  Thanks Jordan, I'm getting Dave onto this now.
+Jessa:  Dave's being called now and will ring you back within 15 minutes on that number. Do you have any photos you can text him?
+Caller: So what time's he coming?
+Jessa:  Dave will sort a time with you when he calls, which is happening right now. Any photos you can text him?
+Caller: Okay, thanks.
+Jessa:  You're welcome Jordan, bye for now.
+job after the call: {"name": "Jordan", "suburb": "Reservoir", "problem": "burst pipe under the kitchen sink, water going everywhere",
+  "urgency": "emergency", "callback_number": "0491 570 115", "address": "88 Edwardes Street", ...}
+```
+</details>
+
+## How a call flows
+
+TradieRing is an open-source AI phone receptionist for Australian tradies. When a plumber or electrician is on the tools and can't pick up, the call diverts to TradieRing and the receptionist (Jessa, by default) answers in an Australian voice. She takes the caller's name, suburb, problem and callback number, reads the number back, handles emergencies, price questions, sales calls and wrong numbers, and then hangs up. After the call she sends the tradie a short text summary. It runs on [LiveKit Agents](https://docs.livekit.io/agents/) as a streaming speech-to-text, LLM and text-to-speech pipeline, with a fallback chain for the text model, per-turn retrieval of example calls, and call-safety rules that are tested offline.
 
 1. **Dispatch.** The carrier routes the number to a LiveKit SIP trunk; a dispatch rule creates one room per call and the unnamed worker joins. `businesses.py` matches the dialled number to `businesses/<slug>.json`. An unknown number gets a neutral message-taker with no name, prices or promises.
 2. **Greeting.** The first line is fixed text spoken with `session.say` (no model call), and its audio is cached after the first call. A returning caller is greeted by name from `memory.py` (a local SQLite read).
@@ -94,6 +157,13 @@ cp .env.example .env        # then fill in the keys you use
 
 The minimum for a live call is a LiveKit Cloud project (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`) and an ElevenLabs key. With the default `JESSA_BRAIN=legacy`, speech-to-text and the text model both run through LiveKit Inference on the LiveKit key. `JESSA_BRAIN=new` uses direct models instead and needs `OPENROUTER_API_KEY` (or `GEMINI_API_KEY` alone).
 
+`JESSA_BRAIN` picks a group of defaults (each setting still overrides it):
+
+| `JESSA_BRAIN` | Models | Fallback chain, example bank, router | Keys |
+|---|---|---|---|
+| `legacy` (default) | LiveKit Inference (Deepgram nova-3, gpt-4.1-mini) | no | LiveKit, ElevenLabs |
+| `new` | direct: DeepSeek on OpenRouter, then Gemini, then LiveKit Inference | yes (what most of this README describes) | plus `OPENROUTER_API_KEY` or `GEMINI_API_KEY` |
+
 ## Running it
 
 ```bash
@@ -150,6 +220,10 @@ AGENT_NAME=dev-x .venv/bin/python tools/live_test.py "a caller with a blocked dr
 
 Everything is set with environment variables, and the defaults are safe. `JESSA_BRAIN` (`legacy` or `new`) sets a group of defaults at once, and each individual setting still overrides it. The full list with explanations is in the docstrings at the top of `agent.py`, `providers.py`, `example_bank.py`, `callguard.py` and `transfer.py`.
 
-## License
+## Licence
 
 MIT. See [LICENSE](LICENSE).
+
+Third-party parts keep their own terms: LiveKit's turn-detector model has its own licence, the noise-cancellation plugin needs LiveKit Cloud, edge-tts (used only for free test voices) is LGPL-3.0, and `data/vic_suburbs.tsv` derives from Matthew Proctor's [Australian postcodes list](https://www.matthewproctor.com/australian_postcodes).
+
+Built by Kamyar Karimi. More at [kaamiiaar.com](https://kaamiiaar.com), and [@kaamiiaar](https://x.com/kaamiiaar) on X.
