@@ -1,0 +1,27 @@
+name: Bug report
+description: Something doesn't work as described
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what happened instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: How to reproduce
+      description: The command or call, and the settings you used (JESSA_BRAIN, MODE, providers). Never paste keys or real callers' details.
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs or transcript
+      render: text
+  - type: input
+    id: version
+    attributes:
+      label: Version or commit
