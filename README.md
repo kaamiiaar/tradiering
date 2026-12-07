@@ -1,5 +1,7 @@
 # TradieRing
 
+[![tests](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml/badge.svg)](https://github.com/kaamiiaar/tradiering/actions/workflows/test.yml) [![licence: MIT](https://img.shields.io/badge/licence-MIT-blue.svg)](LICENSE)
+
 TradieRing is an open-source AI phone receptionist for Australian tradies. When a plumber or electrician is on the tools and can't pick up, the call diverts to TradieRing and the receptionist (Jessa, by default) answers in an Australian voice. She takes the caller's name, suburb, problem and callback number, reads the number back, handles emergencies, price questions, sales calls and wrong numbers, and then hangs up. After the call she sends the tradie a short text summary. It runs on [LiveKit Agents](https://docs.livekit.io/agents/) as a streaming speech-to-text, LLM and text-to-speech pipeline, with a fallback chain for the text model, per-turn retrieval of example calls, and call-safety rules that are tested offline.
 
 ## How a call flows
